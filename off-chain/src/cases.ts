@@ -1,0 +1,38 @@
+export const scenarioCases = [
+  {
+    name: "full",
+    paid: 1_000_000n,
+    lenders: 2,
+    lender: 800140n,
+    supplier: 271825n,
+    fee: 8035n,
+    reserve: 20000n,
+  },
+  {
+    name: "partial",
+    paid: 715_000n,
+    lenders: 2,
+    lender: 800140n,
+    supplier: 0n,
+    fee: 0n,
+    reserve: 14860n,
+  },
+  {
+    name: "default",
+    paid: 0n,
+    lenders: 2,
+    lender: 100000n,
+    supplier: 0n,
+    fee: 0n,
+    reserve: 0n,
+  },
+  {
+    name: "single-lender",
+    paid: 1_000_000n,
+    lenders: 1,
+    lender: 800140n,
+    supplier: 271825n,
+    fee: 8035n,
+    reserve: 20000n,
+  },
+] as const;

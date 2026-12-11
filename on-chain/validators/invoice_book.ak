@@ -1,5 +1,6 @@
 use aiken/collection/dict
 use aiken/collection/list
+use aiken/collection/pairs
 use aiken/crypto.{VerificationKeyHash, blake2b_256}
 use aiken/interval
 use aiken/primitive/bytearray
@@ -8,28 +9,14 @@ use cardano/assets.{AssetName, PolicyId, has_nft_strict, lovelace_of}
 use cardano/transaction.{
   InlineDatum, Input, Output, OutputReference, Transaction, find_input,
 }
+use credit_action
 use helpers
+use invoice_types.{Accepted, Funded, Registry, State, Terms}
 use protocol_settings
 
 const registry_token: AssetName = #""
 
 const registry_limit = 64
-
-pub type Terms {
-  buyer: VerificationKeyHash,
-  supplier: VerificationKeyHash,
-  financier: VerificationKeyHash,
-  payable_digest: ByteArray,
-  face: Int,
-  advance: Int,
-  due_at: Int,
-}
-
-pub type State {
-  Registry { used: List<AssetName> }
-  Accepted { terms: Terms }
-  Funded { terms: Terms }
-}
 
 pub type MintAction {
   Initialize
@@ -39,6 +26,7 @@ pub type MintAction {
 pub type SpendAction {
   Accept { terms: Terms }
   Fund
+  FundFromPool
 }
 
 pub fn marker(terms: Terms) -> AssetName {
@@ -191,6 +179,37 @@ validator invoice_book(
           tx.validity_range,
           terms.due_at,
         ) && net_lovelace(tx, terms.supplier) >= terms.advance && state_output(
+          tx.outputs,
+          policy,
+          id,
+          minimum,
+          Funded { terms },
+        )
+      }
+      (Accepted { terms }, FundFromPool) -> {
+        let id = marker(terms)
+        expect [vault] = list.filter(
+          tx.inputs,
+          fn(i) {
+            i.output.address == from_script(terms.financier) && assets.quantity_of(
+              i.output.value,
+              terms.financier,
+              "POOL",
+            ) == 1
+          },
+        )
+        expect Some(raw_action) = pairs.get_first(
+          tx.redeemers,
+          transaction.Spend(vault.output_reference),
+        )
+        expect pool_action: credit_action.Action = raw_action
+        pool_action == credit_action.Draw && has_nft_strict(
+          input.output.value,
+          policy,
+          id,
+        ) && vault.output_reference != own_ref && dict.is_empty(
+          assets.tokens(tx.mint, policy),
+        ) && interval.is_entirely_before(tx.validity_range, terms.due_at) && state_output(
           tx.outputs,
           policy,
           id,
@@ -392,4 +411,70 @@ test reject_funding_when_settings_paused() fail {
 test reject_funding_without_financier_signature() fail {
   let tx = Transaction { ..funding(), extra_signatories: [test_buyer] }
   spend_fixture(Accepted { terms: test_terms() }, Fund, tx)
+}
+
+test reject_marker_burn() fail {
+  let tx = registration([])
+  mint_fixture(
+    Issue,
+    Transaction {
+      ..tx,
+      mint: assets.from_asset(test_book, marker(test_terms()), -1),
+    },
+  )
+}
+
+test reject_changed_funded_face() fail {
+  let t = test_terms()
+  let id = marker(t)
+  let tx = funding()
+  expect [_, payment] = tx.outputs
+  let changed = Terms { ..t, face: t.face + 1 }
+  spend_fixture(
+    Accepted { terms: t },
+    Fund,
+    Transaction {
+      ..tx,
+      outputs: [test_output(id, Funded { terms: changed }), payment],
+    },
+  )
+}
+
+test reject_registration_at_capacity() fail {
+  let used = list.repeat(#"01", 64)
+  spend_fixture(
+    Registry { used },
+    Accept { terms: test_terms() },
+    registration(used),
+  )
+}
+
+test reject_pool_action_substitution() fail {
+  check_partner(credit_action.Close)
+}
+
+test matching_partner_draw() {
+  check_partner(credit_action.Draw)
+}
+
+fn check_partner(action: credit_action.Action) -> Bool {
+  let terms = test_terms()
+  let base = funding()
+  let vault_ref = helpers.mock_output_reference(7)
+  let vault = Input {
+    output_reference: vault_ref,
+    output: Output {
+      address: from_script(test_financier),
+      value: assets.from_asset(test_financier, "POOL", 1),
+      datum: transaction.NoDatum,
+      reference_script: None,
+    },
+  }
+  let action_data: Data = action
+  let tx = Transaction {
+    ..base,
+    inputs: [vault, ..base.inputs],
+    redeemers: [Pair(transaction.Spend(vault_ref), action_data)],
+  }
+  spend_fixture(Accepted { terms }, FundFromPool, tx)
 }

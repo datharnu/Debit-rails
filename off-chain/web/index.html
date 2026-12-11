@@ -43,14 +43,13 @@
             <label id="supplier-input" hidden>Supplier payment address<input name="supplierAddress" placeholder="addr_test1…"></label>
             <button id="submit-terms" type="submit">Review transaction</button>
           </form>
+          <h2>Credit pool</h2><button type="button" id="read-pool">Refresh pool</button><p id="pool-state" role="status"></p>
+          <form id="pool-form"><label>Action<select id="pool-action"></select></label><label id="pool-units">Amount in raw TEST_USD units or shares<input id="amount" type="text" pattern="[0-9]+"></label><label id="credit-terms">Accepted terms for a draw (JSON)<textarea id="draw-terms" rows="4"></textarea></label><button id="pool-submit">Review pool transaction</button></form>
           <p id="status" role="status"></p>
         </article>
         <aside>
           <h2>Settlement order</h2>
-          <p>Planned repayment waterfall</p>
-          <ol><li>Senior principal and discount</li><li>Junior tranche</li><li>Protocol fee</li><li>Reserve</li><li>Supplier residual and recourse return</li></ol>
-          <p>Planned shortfall order: supplier recourse, then junior and reserve, then senior.</p>
-        </aside>
+          <p>Buyer repayments go into escrow. Once the face amount is paid, anyone can settle. A short payment settles after maturity.</p><ol><li>Credit lenders with principal and their financing income.</li><li>Collect the fee up to the remaining repayment.</li><li>Return the residual and unused recourse to the supplier.</li></ol><p>A shortfall uses supplier recourse first, then reserve cash. Lenders absorb any remainder through their pool shares.</p></aside>
       </section>
     </main>
     <script type="module" src="./main.ts"></script>

@@ -60,3 +60,11 @@ preprod-check:
 # Explicit manual invocation for two funded Preprod test wallets only.
 preprod-replay: build-on-chain
     @just -f off-chain/Justfile preprod-replay
+
+# Read confirmed Preprod outputs using only a provider key.
+verify-receipts file:
+    cd off-chain && npx --no-install tsx src/public-receipts.ts "{{absolute_path(file)}}"
+
+verify:
+    just build
+    CARDANO_INIT_REQUIRE_DEVNET=1 just test

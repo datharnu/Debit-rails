@@ -1,9 +1,10 @@
-# Rubric map
+# Judging evidence
 
-| Criterion | Current evidence and next check |
+| Criterion | What to inspect |
 | --- | --- |
-| Technical execution | Typed Aiken state machine, parameterized deployment, MeshJS transaction builders and strict local devnet checks in [JUDGES.md](JUDGES.md). |
-| Innovation | A single canonical buyer-signed payable can become an independently verifiable advance. Pool pricing competition is planned. |
-| Completion | Run all commands in [JUDGES.md](JUDGES.md). Public deployment and repayment flow are pending. |
-| Security | Duplicate marker, wrong signer, missing supplier payment, time bounds and authenticated Settings are covered in Aiken. See [THREAT_MODEL.md](THREAT_MODEL.md). |
-| Tools | First commit verifies cardano-init scaffold. Pinned ContractsLibrary supplies the Settings validator and signing-authorization helpers. Demeter supplies the intended Preprod endpoint. See [PROVENANCE.md](PROVENANCE.md). |
+| Technical execution | [Credit state machine](on-chain/validators/liquidity.ak), [pricing and settlement](on-chain/lib/finance.ak), [two-script draw builder](off-chain/src/liquidity.ts) |
+| Innovation | Buyer-scoped accepted payable and single-use funding combined with deterministic recourse, reserve and lender loss allocation. The project’s new components and inherited code are separated in [provenance](PROVENANCE.md). |
+| Completion | [Four ledger scenarios](off-chain/src/core-replay.ts), [read-only confirmation](off-chain/src/receipt.ts), [wallet UI](off-chain/web/main.ts) and [verification status](JUDGES.md). Public Preprod evidence is pending. |
+| Security | [Threat model](THREAT_MODEL.md), [controls, one-condition rejection cases and properties](SECURITY.md). All code remains unaudited. |
+| Tools | First-commit cardano-init scaffold, pin-matched ContractsLibrary Settings and authorization, withdraw-zero registration, MeshJS and Yaci. [Sources](PROVENANCE.md) · [Friction](FRICTION.md) |
+| Business proposition | [Customer hypothesis, fee mechanics, observed fixture economics and discovery log](BUSINESS.md) |

@@ -43,7 +43,7 @@ export function invoiceMarker(terms: Pick<InvoiceTerms, "buyer" | "payableDigest
   return bytesToHex(blake2b(hexToBytes(terms.buyer + terms.payableDigest), { dkLen: 32 }));
 }
 
-function termsDatum(terms: InvoiceTerms) {
+export function termsDatum(terms: InvoiceTerms) {
   requireHex(terms.supplier, 28);
   requireHex(terms.financier, 28);
   if (!Number.isSafeInteger(terms.dueAt) || terms.dueAt <= 0 ||
@@ -73,7 +73,7 @@ export class InvoiceBook {
   readonly address: string;
   readonly policy: string;
   private readonly builder: TxBuilder;
-  private readonly script: { code: string; version: typeof LANGUAGE_VERSION };
+  readonly script: { code: string; version: typeof LANGUAGE_VERSION };
 
   constructor(
     readonly deployment: InvoiceDeployment,
@@ -139,7 +139,7 @@ export class InvoiceBook {
       spend.plutus({ utxo: registry, script: this.script, redeemer: { data: mConStr0([data]) } }),
       mint.plutus({ script: this.script, redeemer: { data: mConStr1([]) }, assets: { [id]: 1n } }),
       output({
-        address: this.address, value: { lovelace: lockedLovelace(registry), [this.policy]: 1n },
+        address: this.address, value: { lovelace: lockedLovelace(registry) + 170_000n, [this.policy]: 1n },
         datum: { type: "inline", data: registryDatum([id, ...used]) },
       }),
       output({

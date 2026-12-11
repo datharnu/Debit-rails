@@ -1,0 +1,20 @@
+# Business proposition
+
+**Beachhead hypothesis.** A Lagos distributor approves repeat suppliers’ invoices in one payables system. An existing financing partner can underwrite that buyer and obtain a payment direction. The supplier wants spendable proceeds today. The buyer wants to retain its agreed payment date. The lender needs an enforceable collection route, a cap and a clear loss allocation. The pilot needs all three parties. Nigerian receivables discounting is an existing service category. Customer adoption, legal assignment, local conversion and willingness to pay InvoiceFlow are unverified. [Stanbic IBTC trade finance](https://www.stanbicibtcbank.com/nigeriabank/corporate-and-investment/transaction-banking/trade-finance) · [IFC supply chain finance guide](https://www.ifc.org/content/dam/ifc/doc/mgrt/scf-knowledge-guide-final.pdf)
+
+**Proposed pricing.** Charge one origination fee on the funded advance plus an agreed share of gross financing income. Collection is junior to the lender claim and capped by repayment remaining after that claim. The supplier bears the fee through reduced residual proceeds. The proposed invoice tier, day count and prices below are synthetic test inputs. There is no customer quote or geographic market-rate assumption.
+
+## One replayed advance
+
+All amounts are raw units of the test token. In the full-repayment fixture, face is 1,000,000 and principal is 800,000. Post-draw utilization is 8,000 basis points, yielding an annual rate of 800 basis points. The fixture bills one started day, so gross financing income is floor(800,000 × 800 ÷ 3,650,000) = 175. The protocol’s portion is floor(175 × 20%) = 35. Origination is 8,000. The lender earns 140. The recourse holdback of 80,000 leaves **720,000 usable units at funding**. Full repayment yields 800,140 to lender cash, 8,035 to the protocol and 271,825 to the supplier. In default, protocol revenue is zero. The [replay harness](off-chain/src/core-replay.ts) computes the quote and checks confirmed outputs against [independent expected amounts](off-chain/src/cases.ts).
+
+Revenue of 8,035 is before underwriting, onboarding, collection, funding, reserve capital, chain fees and conversion costs. Their values and the pilot default rate are unverified. In this fixture, operating cost and any protocol-borne credit loss must total less than 8,035 per completed advance for a positive contribution. The protocol reserve needs an actual contributor. The prototype accepts voluntary contributions and does not assume a replenishment rate.
+
+## Pilot and discovery
+
+An AP lead would identify a stable reference on a redacted payable and identify the person authorized to sign. A supplier would compare usable cash, collection terms and conversion costs with their current offer. A factor would review the buyer, recourse and collection route and provide a written indicative quote. Compare approval-to-usable-cash time, all-in cost and failed payments against that existing route. Obtain consent before handling private records.
+
+| Date | Role | Evidence supplied | Observation |
+| --- | --- | --- | --- |
+
+No customer conversations have been supplied. The log is empty.

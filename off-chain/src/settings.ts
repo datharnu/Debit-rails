@@ -201,7 +201,7 @@ export type SettingsInput = {
  * deployment to persist once it is submitted.
  */
 export async function launchSettings(
-  input: SettingsInput & { applyDelay?: number; paused?: boolean },
+  input: SettingsInput & { applyDelay?: number; paused?: boolean; initialValue?: Data },
 ): Promise<{ built: BuiltTx; deployment: SettingsDeployment }> {
   const builder = new TxBuilder({ network: input.network, provider: input.provider });
   const { utxos, changeAddress } = await builder.readPayer(input.wallet);
@@ -217,9 +217,10 @@ export async function launchSettings(
 
   const parts = launchParts({
     script: settingsScriptFor(deployment),
+    minUtxoLovelace: input.initialValue ? 4_000_000n : undefined,
     seedUtxo: toMeshUtxo(seed),
     datum: {
-      current: protocolSettingsData(input.paused ?? false),
+      current: input.initialValue ?? protocolSettingsData(input.paused ?? false),
       next: null,
       nextApply: null,
     },

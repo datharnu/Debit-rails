@@ -1,0 +1,33 @@
+:root{font:16px/1.55 "Inter",system-ui,sans-serif;color:#202b25;background:#f5f5ef;--ink:#183529;--line:#ced6ca;--green:#d8e8a3}
+*{box-sizing:border-box}
+body{margin:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.05rem max(1.25rem,calc((100vw - 1080px)/2));border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:.6rem;font-weight:750;white-space:nowrap}
+.brand-icon{background:var(--ink);color:#eef3d3;border-radius:8px;padding:.05rem .5rem;font-size:1.35rem}
+.top-actions{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+.network{color:var(--ink);font-size:.84rem;border:1px solid var(--line);border-radius:999px;padding:.25rem .6rem}
+main{max-width:1080px;margin:auto;padding:3.5rem 1.25rem}
+.intro h1{font-size:clamp(2.5rem,6vw,4.5rem);letter-spacing:-.075em;line-height:1.05;margin:0}
+p{margin:.45rem 0 1.1rem;color:#49574c}
+.notice{font-size:.86rem;overflow-wrap:anywhere}
+nav{display:flex;flex-wrap:wrap;gap:.4rem;margin:2rem 0 1rem}
+button,select,input,textarea{font:inherit;border:1px solid var(--line);border-radius:8px;padding:.55rem .8rem;color:#202b25}
+button{cursor:pointer;background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600}
+button:disabled{cursor:progress;opacity:.6}
+nav button{background:transparent;border-color:var(--line);color:#202b25}
+nav button[aria-pressed=true]{background:var(--green);border-color:#91a553}
+.workbench{display:grid;grid-template-columns:minmax(0,2fr) minmax(240px,1fr);gap:1.1rem}
+article,aside{padding:1.5rem;border:1px solid var(--line);border-radius:14px;background:#fff}
+aside{background:#edf0e6}
+h2{font-size:1.25rem;letter-spacing:-.025em;margin:0}
+label{font-weight:600;display:block;margin-bottom:.3rem}
+input,textarea{width:100%;min-width:0;background:#fff}
+textarea{display:block}
+.field-row{display:flex;gap:.5rem}
+form + form{margin-top:1.25rem}
+ol{padding-inline-start:1.2rem}
+li{padding:.15rem 0}
+#status{overflow-wrap:anywhere;color:var(--ink)}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #6d851c;outline-offset:2px}
+@media(max-width:700px){.top{align-items:flex-start}.workbench{grid-template-columns:1fr}main{padding-top:2rem}.network{display:none}}

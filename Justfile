@@ -49,3 +49,14 @@ clean:
     just -f devnet/Justfile clean
     rm -f blueprint/plutus.json
     @echo '{{BOLD + GREEN}}✓ Clean complete{{NORMAL}}'
+
+# Browser console for the configured Preprod deployment.
+frontend: build-on-chain
+    @just -f off-chain/Justfile frontend
+
+preprod-check:
+    @just -f off-chain/Justfile preprod-check
+
+# Explicit manual invocation for two funded Preprod test wallets only.
+preprod-replay: build-on-chain
+    @just -f off-chain/Justfile preprod-replay

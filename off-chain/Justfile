@@ -58,3 +58,14 @@ redeem txhash: _install
 
 clean:
     @rm -rf node_modules dist
+
+frontend: _install
+    @npm run --silent bundle-blueprint
+    @npm run --silent frontend
+
+preprod-check: _install
+    @npx --no-install tsx src/preprod-verify.ts
+
+preprod-replay: _install
+    @npm run --silent bundle-blueprint
+    @npx --no-install tsx src/preprod-replay.ts

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#f5f5ef">
+    <title>InvoiceFlow · Debit Rails</title>
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">↳</span> InvoiceFlow</div>
+      <div class="top-actions">
+        <span class="network">Cardano Preprod</span>
+        <select id="wallet" aria-label="Select a Cardano wallet"></select>
+        <button id="connect">Connect wallet</button>
+      </div>
+    </header>
+    <main>
+      <section class="intro">
+        <h1>Invoice financing</h1>
+        <p>Track accepted payables and verify who funded them.</p>
+        <p id="deployment-status" class="notice" role="status"></p>
+      </section>
+      <nav aria-label="Roles">
+        <button data-role="Supplier" aria-pressed="true">Supplier</button>
+        <button data-role="Buyer" aria-pressed="false">Buyer</button>
+        <button data-role="Lender" aria-pressed="false">Lender / Pool</button>
+        <button data-role="Admin" aria-pressed="false">Admin</button>
+      </nav>
+      <section class="workbench">
+        <article>
+          <h2 id="role-title">Find an invoice</h2>
+          <p id="role-description">Look up the current state by its invoice marker.</p>
+          <form id="lookup">
+            <label for="marker">Invoice marker</label>
+            <div class="field-row">
+              <input id="marker" name="marker" pattern="[0-9a-fA-F]{64}" minlength="64" maxlength="64" required placeholder="64 hexadecimal characters">
+              <button type="submit">Verify</button>
+            </div>
+          </form>
+          <form id="terms" hidden>
+            <label>Signed payable terms (JSON)<textarea name="terms" rows="8" required spellcheck="false" placeholder="{ &quot;buyer&quot;: &quot;…&quot;, &quot;supplier&quot;: &quot;…&quot;, &quot;financier&quot;: &quot;…&quot;, &quot;payableDigest&quot;: &quot;…&quot;, &quot;face&quot;: &quot;10000000&quot;, &quot;advance&quot;: &quot;8000000&quot;, &quot;dueAt&quot;: 0 }"></textarea></label>
+            <label id="supplier-input" hidden>Supplier payment address<input name="supplierAddress" placeholder="addr_test1…"></label>
+            <button id="submit-terms" type="submit">Review transaction</button>
+          </form>
+          <p id="status" role="status"></p>
+        </article>
+        <aside>
+          <h2>Settlement order</h2>
+          <p>Planned repayment waterfall</p>
+          <ol><li>Senior principal and discount</li><li>Junior tranche</li><li>Protocol fee</li><li>Reserve</li><li>Supplier residual and recourse return</li></ol>
+          <p>Planned shortfall order: supplier recourse, then junior and reserve, then senior.</p>
+        </aside>
+      </section>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

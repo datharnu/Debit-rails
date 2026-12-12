@@ -41,6 +41,19 @@ export async function fund(request) {
     const genesis = await fetch(endpoint.href + "/genesis", { headers, redirect: "error", signal: AbortSignal.timeout(8000) });
     if (!headers || !genesis.ok || Number((await genesis.json()).network_magic) !== 1)
       throw new Error("Expected Preprod");
+    step = "wallet";
+    // The production chain function authenticates to Demeter via headers.
+    const production = env.VERCEL_PROJECT_PRODUCTION_URL ?? "invoice-flow-odunayo.vercel.app";
+    if (!/^[a-z0-9.-]+$/.test(production)) throw new Error("Invalid production hostname");
+    const provider = new BlockfrostProvider("https://" + production + "/chain");
+    const words = env.FAUCET_MNEMONIC.trim().split(/\s+/);
+    if (![12, 15, 18, 21, 24].includes(words.length) || !words.every(word => /^[a-z]+$/.test(word))) {
+      console.error("Faucet mnemonic format validation failed");
+      return error("The faucet wallet recovery phrase needs to be corrected by the operator.", 503);
+    }
+    const wallet = new MeshWallet({ networkId: 0, fetcher: provider, submitter: provider,
+      key: { type: "mnemonic", words } });
+    await wallet.init();
     const day = new Date().toISOString().slice(0, 10);
     const prefix = "invoiceflow:preprod:faucet:";
     step = "rate-limit-store";
@@ -64,14 +77,6 @@ export async function fund(request) {
       console.error("Faucet Redis returned no reservation");
       return error("The faucet could not reserve an allowance in Redis.", 503);
     }
-    step = "wallet";
-    // The production chain function authenticates to Demeter via headers.
-    const production = env.VERCEL_PROJECT_PRODUCTION_URL ?? "invoice-flow-odunayo.vercel.app";
-    if (!/^[a-z0-9.-]+$/.test(production)) throw new Error("Invalid production hostname");
-    const provider = new BlockfrostProvider("https://" + production + "/chain");
-    const wallet = new MeshWallet({ networkId: 0, fetcher: provider, submitter: provider,
-      key: { type: "mnemonic", words: env.FAUCET_MNEMONIC.trim().split(/\s+/) } });
-    await wallet.init();
     step = "build";
     const tx = await new TxBuilder({ provider, network: "preprod" }).build(
       [output({ address, value: { lovelace: 150_000_000n } })], { payer: wallet },
@@ -84,7 +89,9 @@ export async function fund(request) {
   } catch (err) {
     // Provider exceptions can contain the credentialed URL. Emit only fixed diagnostics.
     const code = err?.code;
-    console.error("Faucet failed at", step,
+    const category = /mnemonic|checksum|entropy/i.test(String(err?.message)) ? "mnemonic-validation" :
+      /sodium|wasm|webassembly/i.test(String(err?.message)) ? "crypto-runtime" : "unclassified";
+    console.error("Faucet failed at", step, category,
       typeof code === "string" && /^[A-Z_0-9]{3,42}$/.test(code) ? code : "error");
     return error("Test ADA funding could not be confirmed. Check the wallet balance before retrying.", 503);
   }

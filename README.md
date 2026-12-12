@@ -100,3 +100,7 @@ Run `cd on-chain && aiken check -D --max-success 500` to repeat the randomized c
 ## Roadmap
 
 Public verification of all four credit scenarios gates the reverse auction and its single- and multi-bidder replays. A dispute window and adjudication follow. Tranches and a yield view are design proposals. [Scope and limits](LIMITS.md)
+
+## Hosted judge frontend
+
+The hosted build provides an extension-free demo, network status and a published Preprod settlement verifier. [Host configuration and browser test](HOSTING.md)

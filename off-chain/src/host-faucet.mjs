@@ -1,0 +1,68 @@
+import { BlockfrostProvider, MeshWallet, TxBuilder, deserializeAddress, output } from "@meshsdk/core";
+import { createHash } from "node:crypto";
+import { preprodProvider } from "./preprod-provider.ts";
+
+const reserve = `
+if redis.call('EXISTS', KEYS[4]) == 1 then return -1 end
+for i = 1, 3 do
+  if tonumber(redis.call('GET', KEYS[i]) or '0') >= tonumber(ARGV[i]) then return 0 end
+end
+for i = 1, 3 do
+  if redis.call('INCR', KEYS[i]) == 1 then redis.call('EXPIRE', KEYS[i], 172800) end
+end
+redis.call('SET', KEYS[4], '1', 'EX', 120)
+return 1
+`;
+
+const digest = value => createHash("sha256").update(value).digest("hex");
+const error = (message, status) => Response.json({ error: message }, { status });
+
+export async function fund(request) {
+  const env = process.env;
+  if (request.method !== "POST") return error("Use the test wallet funding button.", 405);
+  if (env.FAUCET_ENABLED !== "true") return error("Test ADA funding is currently disabled.", 503);
+  const ip = request.headers.get("x-vercel-forwarded-for");
+  if (!ip || !env.FAUCET_MNEMONIC || !env.UPSTASH_REDIS_REST_URL || !env.UPSTASH_REDIS_REST_TOKEN)
+    return error("Test ADA funding is unavailable.", 503);
+  let address;
+  try {
+    ({ address } = await request.json());
+    if (typeof address !== "string" || !/^addr_test1[a-z0-9]{40,110}$/.test(address) ||
+        !deserializeAddress(address).pubKeyHash) throw new Error();
+  } catch {
+    return error("Enter a valid Preprod payment address.", 400);
+  }
+  try {
+    const { endpoint, headers } = preprodProvider(env);
+    const genesis = await fetch(endpoint.href + "/genesis", { headers, redirect: "error", signal: AbortSignal.timeout(8000) });
+    if (!headers || !genesis.ok || Number((await genesis.json()).network_magic) !== 1)
+      throw new Error("Expected Preprod");
+    const day = new Date().toISOString().slice(0, 10);
+    const prefix = "invoiceflow:preprod:faucet:";
+    const response = await fetch(env.UPSTASH_REDIS_REST_URL, {
+      method: "POST", headers: { authorization: "Bearer " + env.UPSTASH_REDIS_REST_TOKEN, "content-type": "application/json" },
+      body: JSON.stringify(["EVAL", reserve, "4", prefix + day + ":address:" + digest(address),
+        prefix + day + ":ip:" + digest(ip), prefix + day + ":total", prefix + "lock", "1", "3", "25"]),
+      redirect: "error", signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) throw new Error("Rate limit store unavailable");
+    const { result } = await response.json();
+    if (result === -1) return error("The faucet is processing a request. Try again in two minutes.", 429);
+    if (result === 0) return error("Today’s faucet limit has been reached. Try again after midnight UTC.", 429);
+    if (result !== 1) throw new Error("Rate limits unavailable");
+    const url = new URL(endpoint);
+    if (headers["dmtr-api-key"]) url.hostname = headers["dmtr-api-key"] + "." + url.hostname;
+    const provider = new BlockfrostProvider(headers.project_id ?? url.href);
+    const wallet = new MeshWallet({ networkId: 0, fetcher: provider, submitter: provider,
+      key: { type: "mnemonic", words: env.FAUCET_MNEMONIC.trim().split(/\s+/) } });
+    await wallet.init();
+    const tx = await new TxBuilder({ provider, network: "preprod" }).build(
+      [output({ address, value: { lovelace: 150_000_000n } })], { payer: wallet },
+    );
+    await tx.sign();
+    await tx.submit();
+    return Response.json({ hash: tx.txHash });
+  } catch {
+    return error("Test ADA funding could not be confirmed. Check the wallet balance before retrying.", 503);
+  }
+}

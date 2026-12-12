@@ -1,6 +1,7 @@
 import {
   BlockfrostProvider,
   BrowserWallet,
+  MeshWallet,
   deserializeDatum,
   resolvePaymentKeyHash,
 } from "@meshsdk/core";
@@ -22,8 +23,10 @@ const message = (text: string) => {
 };
 const provider = new BlockfrostProvider("/chain");
 const connection = get<HTMLSelectElement>("wallet");
-let wallet: BrowserWallet | undefined;
+let wallet: BrowserWallet | MeshWallet | undefined;
 let book: InvoiceBook | undefined;
+let treasury = __TREASURY__;
+let demoWallets: Partial<Record<string, MeshWallet>> = {};
 let role = "Supplier";
 
 try {
@@ -105,6 +108,7 @@ for (const button of document.querySelectorAll<HTMLButtonElement>(
 )) {
   button.addEventListener("click", () => {
     role = button.dataset.role!;
+    if (demoWallets[role]) wallet = demoWallets[role];
     document
       .querySelectorAll("[data-role]")
       .forEach((item) =>
@@ -155,6 +159,12 @@ get<HTMLFormElement>("terms").addEventListener("submit", async (event) => {
       advance: BigInt(raw.advance),
     };
     if (role !== "Buyer" || !pool || terms.financier !== pool.policy) throw new Error("Set the financier to the configured buyer pool policy.");
+    if (demoWallets.Buyer) {
+      const tip = await provider.fetchLatestBlock();
+      terms.dueAt = Number(tip.time) * 1000 + 1_800_000;
+      const signedTerms = JSON.stringify(terms, (_, value) => typeof value === "bigint" ? String(value) : value);
+      get<HTMLTextAreaElement>("draw-terms").value = signedTerms;
+    }
     const tx=await book.accept(wallet,terms);
     await requirePreprod();
     await tx.sign();
@@ -255,7 +265,7 @@ get<HTMLFormElement>("pool-form").addEventListener("submit", async (event) => {
         tx = await pool.pay(wallet, value);
         break;
       case "close":
-        tx = await pool.close(wallet, address, __TREASURY__);
+        tx = await pool.close(wallet, address, treasury);
         break;
       case "freeze":
         tx = await pool.freeze(wallet, resolvePaymentKeyHash(address));
@@ -285,6 +295,107 @@ get<HTMLFormElement>("pool-form").addEventListener("submit", async (event) => {
   } catch (e) {
     message(e instanceof Error ? e.message : "Transaction failed.");
   } finally {
+    button.disabled = false;
+  }
+});
+
+let burner: MeshWallet | undefined;
+get("burner").addEventListener("click", async () => {
+  try {
+    await requirePreprod();
+    if (!burner) {
+      const key = "invoiceflow.preprod.burner";
+      const words = sessionStorage.getItem(key)?.split(" ") ?? MeshWallet.brew(false, 256);
+      burner = new MeshWallet({ networkId: 0, fetcher: provider, submitter: provider, key: { type: "mnemonic", words } });
+      await burner.init();
+      sessionStorage.setItem(key, words.join(" "));
+    }
+    wallet = burner;
+    get<HTMLButtonElement>("faucet").disabled = false;
+    get<HTMLButtonElement>("start-demo").disabled = false;
+    message("Preprod test wallet selected. Use test assets only. Address " + await burner.getChangeAddress());
+  } catch {
+    message("Could not open the test wallet. Check Preprod status and try again.");
+  }
+});
+get("faucet").addEventListener("click", async () => {
+  const button = get<HTMLButtonElement>("faucet");
+  if (!burner) return;
+  button.disabled = true;
+  try {
+    const response = await fetch("/api/faucet", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ address: await burner.getChangeAddress() }),
+    });
+    const result = await response.json();
+    message(response.ok ? "Test ADA sent. Confirmed balance may take a minute. Transaction " + result.hash : result.error);
+  } catch {
+    message("The test ADA faucet is unavailable. Try again later.");
+  } finally {
+    button.disabled = false;
+  }
+});
+
+const page = location.pathname.replace(/\/$/, "");
+if (page === "/status" || page === "/verify-receipts") {
+  get("verification").hidden = false;
+  const receiptPage = page === "/verify-receipts";
+  get("verification-title").textContent = receiptPage ? "Verify full-repayment settlement" : "Network and deployment status";
+  get("verify").textContent = receiptPage ? "Verify published scenario" : "Check Preprod";
+  get("verify").addEventListener("click", async () => {
+    const result = get("verification-result");
+    result.textContent = "Reading Cardano Preprod…";
+    try {
+      await requirePreprod();
+      const { publishedSettlement } = await import("./published-settlement.js");
+      if (receiptPage) {
+        const { verifySettlement } = await import("../src/receipt.js");
+        const checked = await verifySettlement(provider, publishedSettlement);
+        result.textContent = "Confirmed settlement · TEST_USD units\n" + JSON.stringify(checked.actual, (_, v) => typeof v === "bigint" ? String(v) : v, 2);
+      } else {
+        result.textContent = "Cardano Preprod · network magic 1\nInvoice policy " + (book?.policy ?? publishedSettlement.invoicePolicy) +
+          "\nPool policy " + (pool?.policy ?? publishedSettlement.poolPolicy);
+      }
+    } catch {
+      result.textContent = "Could not verify this result on Preprod. Try again or check the published transaction in the explorer.";
+    }
+  });
+  if (!receiptPage) get("verify").click();
+}
+
+get("start-demo").addEventListener("click", async () => {
+  const button = get<HTMLButtonElement>("start-demo");
+  if (!burner) return;
+  button.disabled = true;
+  try {
+    await requirePreprod();
+    const createWallet = async () => {
+      const testWallet = new MeshWallet({ networkId: 0, fetcher: provider, submitter: provider,
+        key: { type: "mnemonic", words: MeshWallet.brew(false, 256) } });
+      await testWallet.init();
+      return testWallet;
+    };
+    const [supplier, lender] = await Promise.all([createWallet(), createWallet()]);
+    const { openJudgeSession } = await import("./judge-session.js");
+    const session = await openJudgeSession(provider, burner, supplier, lender, message);
+    book = session.book;
+    pool = session.pool;
+    treasury = session.buyer;
+    demoWallets = { Buyer: burner, Supplier: supplier, Lender: lender, Admin: burner };
+    wallet = demoWallets[role];
+    const terms = {
+      buyer: resolvePaymentKeyHash(session.buyer), supplier: resolvePaymentKeyHash(session.supplier),
+      financier: pool.policy, payableDigest: Array.from(crypto.getRandomValues(new Uint8Array(32)),
+        n => n.toString(16).padStart(2, "0")).join(""),
+      face: "1000000", advance: "800000", dueAt: 0,
+    };
+    const input = document.querySelector<HTMLTextAreaElement>('[name="terms"]')!;
+    input.value = JSON.stringify(terms, null, 2);
+    get("deployment-status").textContent = "Your Preprod invoice policy " + book.policy + " · Pool " + pool.policy;
+    message("Demo ready. Keep this tab open. Deposit 1000000 TEST_USD as Lender, accept as Buyer, draw as Supplier, repay 1000000 as Buyer, settle as Supplier, then redeem 1000000 shares as Lender. Wait for each transaction to confirm.");
+  } catch (error) {
+    message(error instanceof Error && /^(Wait for test ADA|Request test ADA|Preprod confirmation)/.test(error.message)
+      ? error.message : "Could not finish demo setup. Check the last transaction on Preprod before retrying.");
     button.disabled = false;
   }
 });

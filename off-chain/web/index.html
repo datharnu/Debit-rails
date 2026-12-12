@@ -12,6 +12,9 @@
       <div class="top-actions">
         <span class="network">Cardano Preprod</span>
         <select id="wallet" aria-label="Select a Cardano wallet"></select>
+        <button id="burner" type="button">Create test wallet</button>
+        <button id="start-demo" type="button" disabled>Set up three demo roles</button>
+        <button id="faucet" type="button" disabled>Request test ADA</button>
         <button id="connect">Connect wallet</button>
       </div>
     </header>
@@ -21,6 +24,8 @@
         <p>Track accepted payables and verify who funded them.</p>
         <p id="deployment-status" class="notice" role="status"></p>
       </section>
+      <nav aria-label="Verification"><a href="/status">Network status</a> · <a href="/verify-receipts">Verify receipts</a></nav>
+      <section id="verification" hidden><h2 id="verification-title"></h2><button id="verify">Check Preprod</button><pre id="verification-result" aria-live="polite"></pre></section>
       <nav aria-label="Roles">
         <button data-role="Supplier" aria-pressed="true">Supplier</button>
         <button data-role="Buyer" aria-pressed="false">Buyer</button>

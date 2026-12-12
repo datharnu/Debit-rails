@@ -1,0 +1,11 @@
+{
+  "framework": null,
+  "installCommand": "npm ci --prefix off-chain",
+  "buildCommand": "sh off-chain/scripts/build-hosted.sh",
+  "outputDirectory": "off-chain/web/dist",
+  "rewrites": [
+    { "source": "/chain/:path*", "destination": "/api/chain?path=:path*" },
+    { "source": "/status", "destination": "/index.html" },
+    { "source": "/verify-receipts", "destination": "/index.html" }
+  ]
+}

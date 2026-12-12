@@ -14,3 +14,8 @@
 - Added a submission gate, reproducible unit economics, a hosted demo script, and the final form draft. The gate requires a complete public receipt set.
 
 - Completed four Preprod receipts through first lender redemption and added public transaction and policy tables.
+
+## 13 December 2026
+
+- Added a guided judge homepage, wallet chooser, transaction confirmation progress and responsive ledger layout.
+- Polished submission evidence, buyer acceptance incentives, the security roadmap, library composition references and local upstream issue drafts. Kept the reverse auction outside the submitted core.

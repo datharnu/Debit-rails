@@ -19,3 +19,17 @@ InvoiceFlow and its upstream ContractsLibrary dependencies are **unaudited**. Te
 | Divert repayment, reverse loss order or create negative payouts | Split actual escrow and reserve once using integer arithmetic. Pool token balance backs lender and reserve amounts | `waterfall_conservation`, `waterfall_priority`, `waterfall_nonnegative`; four independent expected payout fixtures in the ledger replay |
 
 Remaining risks include compromised or colluding keys, external double assignments, delayed close, capacity denial by small deposits, and incorrect deployment identification. Verify the official pool and book policy IDs before signing. Deployment evidence and production limitations are in [JUDGES.md](JUDGES.md) and [LIMITS.md](LIMITS.md).
+
+## Security roadmap — not completed controls
+
+The submitted code and ContractsLibrary dependencies are **unaudited**. Passing tests and public replays do not constitute a security audit or readiness to hold real funds.
+
+| Work before production | Intended scope and completion evidence |
+| --- | --- |
+| Independent audit | Review validators, off-chain builders, Settings and authorization composition, deployment parameters, and the hosted wallet/faucet. Publish the report and regression tests for resolved findings. No audit has been commissioned or completed. |
+| Bug bounty | Define scope, severity, responsible disclosure and a funded reward budget after audit remediation. No bounty is live and no reward amount is promised. |
+| Monitoring and response | Alert on provider genesis mismatch, stale indexing, abnormal pool state, failed settlements, Settings changes, faucet balance and rate-limit failures. Exercise the faucet kill switch and freeze/resume runbook; freeze must preserve repayment and eligible exits. Automated production alerting and an on-call process are not established. |
+| Extended fuzzing | Increase samples and seeds beyond the 500-sample submission run; add stateful multi-transaction sequences, concurrent pool spends and adversarial multi-script compositions. Save failing seeds and minimize each regression. No extended campaign is claimed. |
+| Known risks | Buyer fraud and external duplicate assignments, admin/arbiter key compromise, malicious browser code or extensions, public datum privacy, provider outages/index lag, serialized pool contention, bounded registry/position capacity, and reserve depletion remain risks. TEST_USD has no issuer backing; conversion and legal enforceability are outside the prototype. See [THREAT_MODEL.md](THREAT_MODEL.md) and [LIMITS.md](LIMITS.md). |
+
+The operator reports using the replay supplier wallet for the hosted test faucet. Its public balance is recorded in [JUDGES.md](JUDGES.md). Dedicated faucet custody is still an operational separation task; the production mnemonic was not read or compared in this review.

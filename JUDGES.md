@@ -100,8 +100,6 @@ At funding, each supplier receives 720,000 TEST_USD units after an 80,000-unit h
 
 ## Public Cardano Preprod transactions
 
-Setup transactions from the first deployment attempt were located independently through Demeter and Koios. These transactions establish setup progress. Settlement requires a separate confirmed close for each scenario.
-
 All four scenarios completed on **Cardano Preprod (network magic 1)**. The receipt verifier checks the acceptance-to-funding input, buyer payments, exact settlement balances and the first lender redemption from chain data. [Four verified receipts](evidence/preprod/receipts.jsonl)
 
 The initial full run stopped after close. The first lender’s redemption was later recovered from the original pool. A separate earlier run stopped at arbiter freeze with `BadInputsUTxO` and `ValueNotConservedUTxO`.
@@ -151,3 +149,11 @@ The updated replay code passed the strict clean-checkout local gate with 12 off-
 The first single-lender attempt stopped before pool creation with `Need a separate test ADA seed UTxO above 6 ADA`. The retry prepares distinct ADA-only seed and collateral outputs from the buyer’s existing test funds when fewer than two suitable outputs are available.
 
 The split and pool initialization confirmed. The reserve submission then returned `REJECTED` with `InsufficientCollateral`, `NoCollateralInputs` and `BadInputsUTxO`. The retry rederived the pool from its public initialization inputs and marker, required the original output to remain untouched, and rebuilt the reserve transaction against the current wallet and ledger state. [Pool initialization](https://preprod.cardanoscan.io/transaction/7e1a539c74629701b8d6848cbdbf6acd3ef6000ae97704dde9f284bc3dd2144c)
+
+## Final-polish hygiene observations
+
+On 13 December 2026 (Shanghai), all 45 unique README links opened in a fresh signed-out Chrome context with successful HTTP responses and no detected access challenge. [Per-link results](evidence/final-polish/readme-links.json). This checks public access, not every interactive action on each page.
+
+[Recorded author and committer timestamps](evidence/final-polish/commit-dates.json) for the refs inspected before the final-polish commit fall within 10 December 12:00 UTC–13 December 18:00 UTC. Timestamps do not prove when work was authored or resolve kickoff eligibility. [Published coding window](https://alwaystrue.io/hackathon). The latest inspected pushed UI commit, `0102f55`, has [successful CI](https://github.com/datharnu/Debit-rails/actions/runs/49034322889); that workflow runs `just verify` and the browser build, not the entire submission gate.
+
+The user identified the supplier wallet as the wallet used for the hosted faucet. Its local public address held **9,836.984050 tADA** at 2026-12-12 23:16:53 UTC on Preprod magic 1. [Read-only balance observation](evidence/final-polish/supplier-balance.json). The production secret was not retrieved or compared, so the hosted identity is based on that user report. This is a shared replay supplier wallet, not an isolated faucet wallet; separate it before production use. No real funds were spent for these checks.

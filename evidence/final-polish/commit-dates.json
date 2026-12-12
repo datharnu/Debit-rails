@@ -1,0 +1,163 @@
+{
+  "scope": "All local refs before final-polish commit; author and committer timestamps, not proof of authorship or kickoff acceptance",
+  "start": "2026-12-10T12:00:00+00:00",
+  "end": "2026-12-13T18:00:00+00:00",
+  "rows": [
+    {
+      "commit": "0102f553d64dcce8d88b8dfd3fb15100458dd2a9",
+      "authorDate": "2026-12-13T06:11:58+08:00",
+      "committerDate": "2026-12-13T06:11:58+08:00",
+      "insideWindow": true
+    },
+    {
+      "commit": "a404349ce3f6aeb5072475f62e556b065432b634",
+      "authorDate": "2026-12-13T03:49:44+08:00",
+      "committerDate": "2026-12-13T03:49:44+08:00",
+      "insideWindow": true
+    },
+    {
+      "commit": "d1b2c987d97cd3ca7471853210dc959dcb4b3d46",
+      "authorDate": "2026-12-13T03:32:12+08:00",
+      "committerDate": "2026-12-13T03:32:12+08:00",
+      "insideWindow": true
+    },
+    {
+      "commit": "0bb5890b5e3cc46f863db70fd373101491b23e3f",
+      "authorDate": "2026-12-13T03:29:39+08:00",
+      "committerDate": "2026-12-13T03:29:39+08:00",
+      "insideWindow": true
+    },
+    {
+      "commit": "1fea4bbcb44d97e72d8530d0bd680ff99593ffbb",
+      "authorDate": "2026-12-13T03:27:08+08:00",
+      "committerDate": "2026-12-13T03:27:08+08:00",
+      "insideWindow": true
+    },
+    {
+      "commit": "ee4893fbdbbd8ec79edd8ee2ae3e2c48f0544e50",
+      "authorDate": "2026-12-13T03:25:19+08:00",
+      "committerDate": "2026-12-13T03:25:19+08:00",
+      "insideWindow": true
+    },
+    {
+      "commit": "0db49535e7fe80865c21fada8d44e2241b458ec9",
+      "authorDate": "2026-12-13T03:21:47+08:00",
+      "committerDate": "2026-12-13T03:21:47+08:00",
+      "insideWindow": true
+    },
+    {
+      "commit": "b3d43db42b0321fea1a18c8d5b2fe4131f649646",
+      "authorDate": "2026-12-13T03:18:03+08:00",
+      "committerDate": "2026-12-13T03:18:03+08:00",
+      "insideWindow": true
+    },
+    {
+      "commit": "a5a9668077f309709d08497b3d98e695f17bf6f7",
+      "authorDate": "2026-12-13T03:16:40+08:00",
+      "committerDate": "2026-12-13T03:16:40+08:00",
+      "insideWindow": true
+    },
+    {
+      "commit": "0df008dcc0ea39e74f4f967a69bc19f53aa0ea7a",
+      "authorDate": "2026-12-13T03:15:03+08:00",
+      "committerDate": "2026-12-13T03:15:03+08:00",
+      "insideWindow": true
+    },
+    {
+      "commit": "fca142612df7c9fedd171ec579616354973caa06",
+      "authorDate": "2026-12-13T03:00:58+08:00",
+      "committerDate": "2026-12-13T03:00:58+08:00",
+      "insideWindow": true
+    },
+    {
+      "commit": "943edae45858d3ea8e081191c4fb72dfc9d42814",
+      "authorDate": "2026-12-13T01:47:27+08:00",
+      "committerDate": "2026-12-13T01:47:27+08:00",
+      "insideWindow": true
+    },
+    {
+      "commit": "f369905da642b918236992f0b919610e21f9ad96",
+      "authorDate": "2026-12-13T01:41:35+08:00",
+      "committerDate": "2026-12-13T01:41:35+08:00",
+      "insideWindow": true
+    },
+    {
+      "commit": "5084c4429a6bbae913848b15e6372198ddfa4d73",
+      "authorDate": "2026-12-13T01:17:00+08:00",
+      "committerDate": "2026-12-13T01:17:00+08:00",
+      "insideWindow": true
+    },
+    {
+      "commit": "8d703d88fba56dfc708b78dbbb2507c4147c2c6f",
+      "authorDate": "2026-12-12T20:17:54+08:00",
+      "committerDate": "2026-12-12T20:17:54+08:00",
+      "insideWindow": true
+    },
+    {
+      "commit": "42c94a8695ac1c180c385a2b029005d714d9f03d",
+      "authorDate": "2026-12-12T20:04:55+08:00",
+      "committerDate": "2026-12-12T20:04:55+08:00",
+      "insideWindow": true
+    },
+    {
+      "commit": "435ce7c1544a0f25a9707d0ebbe7942034cfbef8",
+      "authorDate": "2026-12-12T20:03:44+08:00",
+      "committerDate": "2026-12-12T20:03:44+08:00",
+      "insideWindow": true
+    },
+    {
+      "commit": "3714b33956026433abcfd29853e511274268ecf8",
+      "authorDate": "2026-12-12T19:52:37+08:00",
+      "committerDate": "2026-12-12T19:52:37+08:00",
+      "insideWindow": true
+    },
+    {
+      "commit": "062c04203c9b081642ae0051d8c2a0fbe55f8ad3",
+      "authorDate": "2026-12-12T19:47:02+08:00",
+      "committerDate": "2026-12-12T19:47:02+08:00",
+      "insideWindow": true
+    },
+    {
+      "commit": "7e9562c21c52bb601958f88e83a04c4ebb089c86",
+      "authorDate": "2026-12-12T14:30:49+08:00",
+      "committerDate": "2026-12-12T14:30:49+08:00",
+      "insideWindow": true
+    },
+    {
+      "commit": "6e008d0a59ce4b4c0a67dd0f5ed1d87d4f8bb93d",
+      "authorDate": "2026-12-12T14:27:30+08:00",
+      "committerDate": "2026-12-12T14:27:30+08:00",
+      "insideWindow": true
+    },
+    {
+      "commit": "3c085169f22ebd1b96110d4dba9a331f170567b4",
+      "authorDate": "2026-12-12T14:23:39+08:00",
+      "committerDate": "2026-12-12T14:23:39+08:00",
+      "insideWindow": true
+    },
+    {
+      "commit": "b63a412bd169fae879fb82b56af5abbf3456e7de",
+      "authorDate": "2026-12-12T14:23:27+08:00",
+      "committerDate": "2026-12-12T14:23:27+08:00",
+      "insideWindow": true
+    },
+    {
+      "commit": "de49f10b0dd47e056b3a51f39935e754e70995ed",
+      "authorDate": "2026-12-12T05:37:00+08:00",
+      "committerDate": "2026-12-12T05:37:00+08:00",
+      "insideWindow": true
+    },
+    {
+      "commit": "2df1b960e76f7215b28f1a1f7388d59181f5f586",
+      "authorDate": "2026-12-12T02:07:31+08:00",
+      "committerDate": "2026-12-12T02:07:31+08:00",
+      "insideWindow": true
+    },
+    {
+      "commit": "095eeca88e836b6d715dae9d7ade4d32de0126f4",
+      "authorDate": "2026-12-12T01:46:28+08:00",
+      "committerDate": "2026-12-12T01:46:28+08:00",
+      "insideWindow": true
+    }
+  ]
+}

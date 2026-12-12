@@ -1,0 +1,9 @@
+{
+  "checkedAt": "2026-12-12T23:16:53.348Z",
+  "networkMagic": 1,
+  "address": "addr_test1qpeykxphw2htpt2lhrw8rrxpuduv28cqc8z67tdeuhcgngzujnk8m6d7gpns0u4e0nugr7k8s6rsjsz24308lvnx7f0sqat52v",
+  "lovelace": "9836984050",
+  "testADA": 9836.98405,
+  "utxos": 17,
+  "identity": "Local INVOICEFLOW_SUPPLIER_MNEMONIC; user reports using supplier wallet for hosted faucet; production mnemonic equality not checked"
+}

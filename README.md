@@ -1,8 +1,14 @@
 # InvoiceFlow
 
-InvoiceFlow lets an approved buyer sign a payable and a supplier draw working capital against it. Lenders provide one test currency to the buyer’s pool. The supplier receives the advance less a disclosed recourse holdback. At settlement, anyone can check where the money went. The customer hypothesis is a distributor, its repeat suppliers and a financing partner. Proposed revenue is an origination fee plus a share of financing income. [Business example](BUSINESS.md)
+Suppliers can wait for an approved invoice to be paid while still needing cash to fulfill the next order. InvoiceFlow lets a buyer sign the payable, a supplier draw working capital from a buyer-specific lender pool, and everyone verify the repayment and loss allocation.
 
-**Built by Emmanuel Olagbemisoye, solo builder**, for Build DeFi on Cardano. InvoiceFlow is an unaudited testnet prototype. All amounts below are raw units of a valueless test currency, TEST_USD.
+**[Try InvoiceFlow on Preprod](https://invoice-flow-odunayo.vercel.app/)** · [Network and policy status](https://invoice-flow-odunayo.vercel.app/status)
+
+**Verify:** [Recompute the published settlement in your browser](https://invoice-flow-odunayo.vercel.app/verify-receipts), or run `just verify-receipts evidence/preprod/receipts.jsonl`. For the complete local and public verification gate, run `just done-check`; prerequisites and executable checks are in [JUDGES.md](JUDGES.md).
+
+**Measured result: 4 of 4 Preprod scenarios have published settlement and first-lender redemption receipts**, with expected and actual payouts matching. [Receipt manifest](evidence/preprod/receipts.jsonl)
+
+Built by **Emmanuel Olagbemisoye, solo builder**, for Build DeFi on Cardano. This is an **unaudited testnet prototype**. All monetary examples use raw units of valueless TEST_USD. The customer beachhead and pricing are hypotheses, explained in [BUSINESS.md](BUSINESS.md).
 
 ## What the replay demonstrates
 
@@ -18,8 +24,6 @@ A supplier holds an approved invoice for 1,000,000 units. The pool advances 800,
 In the partial case the supplier’s 80,000 holdback and 5,140 of reserve cover the lender’s shortfall. In default, exhausting both yields 100,000 for lenders against the 800,140 claim. Each row compares independently specified expected payouts with values read back from the closing transaction. The verifier also follows the accepted invoice into funding and the closed pool into lender redemption. [Fixtures](off-chain/src/cases.ts) · [Receipt verifier](off-chain/src/receipt.ts) · [Transaction history](JUDGES.md)
 
 ## Public Cardano Preprod transactions
-
-Setup transactions from the first deployment attempt were located independently through Demeter and Koios. These transactions establish setup progress. Settlement requires a separate confirmed close for each scenario.
 
 All four scenarios completed on **Cardano Preprod (network magic 1)**. The receipt verifier checks the acceptance-to-funding input, buyer payments, exact settlement balances and the first lender redemption from chain data. [Four verified receipts](evidence/preprod/receipts.jsonl)
 
@@ -90,7 +94,7 @@ Cardano lets the draw spend the unique accepted invoice and authenticated pool o
 
 The first commit is the unmodified cardano-init scaffold. ContractsLibrary supplies Settings, delayed proposal and apply, credential authorization and stake-script registration. MeshJS builds transactions. Yaci runs the integration ledger. Demeter is the configured Preprod provider. [Code and licenses](PROVENANCE.md) · [Tool friction](FRICTION.md) · [Judging criteria](RUBRIC_MAP.md)
 
-The [CI workflow](.github/workflows/check.yml) runs the strict gate and bundles the browser app on pushes and pull requests. The completed local run is recorded in [JUDGES.md](JUDGES.md).
+The [CI workflow](.github/workflows/check.yml) runs `just verify` and builds the browser app on pushes and pull requests. The broader `just done-check` also scans secrets, verifies public receipts and checks submission docs. Recorded local results are in [JUDGES.md](JUDGES.md).
 
 
 ## Contract and wallet behavior
@@ -109,7 +113,7 @@ Each pool enforces its own exposure cap. Independent pool deployments can fund t
 
 Payout tags bind payments to a pool, invoice and role. Validators check the expected token balance, minimum ADA preservation, finite draw intervals and exact continuation datums. Negative tests cover unauthorized funding, duplicate markers, altered terms, repeated payouts, stale pool references and position limits. Three property tests exercise value conservation, payment order and nonnegative payouts. [Attack-to-test table](SECURITY.md) · [Threat model](THREAT_MODEL.md)
 
-Run `cd on-chain && aiken check -D --max-success 500` to repeat the randomized checks with warnings treated as errors. The strict devnet run and browser build are configured on push and pull requests. [Workflow](.github/workflows/check.yml) · [Recorded CI run](https://github.com/datharnu/Debit-rails/actions/runs/48942001906)
+Run `cd on-chain && aiken check -D --max-success 500` to repeat the randomized checks with warnings treated as errors. The strict devnet run and browser build are configured on push and pull requests. [Workflow](.github/workflows/check.yml) · [Recorded CI run](https://github.com/datharnu/Debit-rails/actions/runs/49034322889)
 
 ## Roadmap
 

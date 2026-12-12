@@ -21,6 +21,18 @@ In the partial case the supplier’s 80,000 holdback and 5,140 of reserve cover 
 
 Setup transactions from the first deployment attempt were located independently through Demeter and Koios. These transactions establish setup progress. Settlement requires a separate confirmed close for each scenario.
 
+The full-repayment scenario reached a confirmed close. The public funding and close datums show a lender cash increase of 800,140, supplier payout of 271,825, protocol fee of 8,035, and reserve remaining of 20,000 TEST_USD. The replay stopped before lender redemption and did not produce a complete scenario manifest.
+
+| Scenario | Acceptance | Funding | Repayment | Settlement |
+| --- | --- | --- | --- | --- |
+| Full repayment | [accept-full](https://preprod.cardanoscan.io/transaction/7b3ed22b47120a28eaa92eb26a424acc10493bf1e48ba22a64a68f970858f7ce) | [fund-full](https://preprod.cardanoscan.io/transaction/70096787f0c2cc0526d7ca8012e154d6d2bfcf8ffaefe83bef91a43dbfecc253) | [pay-full](https://preprod.cardanoscan.io/transaction/f68e528084ee3f39023e89fc6836ad662a51af2cd8dc101649a2e7295b80be21) | [close-full](https://preprod.cardanoscan.io/transaction/51850d03128ba062037df8536939e2aa010a0732d8e78f6d690edca655ec262e) |
+
+| Full-repayment deployment | Script address | Policy ID |
+| --- | --- | --- |
+| Credit pool | `addr_test1wz54xqkzcjdeugw6c6gtg80rr0jjm7lwhjs9kuj0l7q629gps5fu5` | `a95302c2c49b9e21dac690b41de31be52dfbeebca05b724fff81a515` |
+
+The following setup transactions came from an earlier Preprod attempt and were independently located through Demeter and Koios.
+
 | Setup action | Preprod explorer |
 | --- | --- |
 | Register arbiter and prepare seeds | [`94545042689925c89e81816ecfb115aced361361fae06127e60223c836751ff4`](https://preprod.cardanoscan.io/transaction/94545042689925c89e81816ecfb115aced361361fae06127e60223c836751ff4) |

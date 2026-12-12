@@ -94,7 +94,7 @@ replay().catch((error: unknown) => {
     current = current instanceof Error ? current.cause : undefined;
   }
   const detail = messages.join(" ");
-  const labels = detail.match(/BadInputsUTxO|ValueNotConservedUTxO|InsufficientCollateral|OutsideValidityIntervalUTxO|FeeTooSmallUTxO|NoCollateralInputs|not enough|insufficient|collateral|UTxO Balance Insufficient|already registered|StakeKeyRegisteredDELEG|failed to fetch|ECONNREFUSED|timeout|request failed with status code [0-9]{3}|evaluate|ScriptWitnessNotValidatingUTXOW|ExUnitsTooBigUTxO|missing input|selection|account|cost model|invalid transaction|ValidationTagMismatch|DeserialisationFailure|MissingVKeyWitnessesUTXOW|No UTxOs found|Expected Preprod/gi);
+  const labels = detail.match(/AssertionError|address index did not catch up|liquidity vault has not been initialized|BadInputsUTxO|ValueNotConservedUTxO|InsufficientCollateral|OutsideValidityIntervalUTxO|FeeTooSmallUTxO|NoCollateralInputs|not enough|insufficient|collateral|UTxO Balance Insufficient|already registered|StakeKeyRegisteredDELEG|failed to fetch|ECONNREFUSED|timeout|request failed with status code [0-9]{3}|evaluate|ScriptWitnessNotValidatingUTXOW|ExUnitsTooBigUTxO|missing input|selection|account|cost model|invalid transaction|ValidationTagMismatch|DeserialisationFailure|MissingVKeyWitnessesUTXOW|No UTxOs found|Expected Preprod/gi);
   console.error("Preprod replay stopped.", [...new Set(labels ?? [])].join(", ") || "Unclassified transaction or provider failure.");
   process.exitCode = 1;
 });

@@ -13,3 +13,5 @@
 Sources include the [pinned generator](https://github.com/input-output-hk/cardano-init/tree/d2f47310b528a7e3818a5527cd1198009b8ad359/templates), the [SDK Settings builder](https://github.com/input-output-hk/contracts-library/blob/34747a100eb1be1c0477eec2ff09c2e76b9c614e/offchain/meshjs/lib/src/settings/settings.ts), and the [strict reproducible checks](JUDGES.md).
 
 The production browser bundle initially failed on the Mesh import of Node’s pbkdf2Sync. The Vite integration now supplies browser polyfills. A large SDK bundle remains a first-load cost.
+
+An authenticated request on the Preprod hostname returned Preview genesis (magic 2). The port key determines the serving network. Before signing, both the browser and replay CLI require Preprod magic 1. [Demeter port routing](https://demeter.run/docs/blockfrost)

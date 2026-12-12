@@ -46,6 +46,13 @@ try {
     error instanceof Error ? error.message : String(error);
 }
 
+async function requirePreprod() {
+  const response = await fetch('/chain/genesis', {signal: AbortSignal.timeout(10000)});
+  if (!response.ok) throw new Error('Demeter Preprod genesis is unavailable.');
+  const genesis = await response.json();
+  if (Number(genesis.network_magic) !== 1) throw new Error('Wrong Demeter network. Select a Cardano Preprod port (magic 1).');
+}
+
 function refreshWallets() {
   connection.replaceChildren(new Option("Select wallet", ""));
   for (const option of BrowserWallet.getInstalledWallets()) {
@@ -58,6 +65,7 @@ get("connect").addEventListener("click", async () => {
   try {
     if (!connection.value)
       throw new Error("Select an installed CIP-30 wallet.");
+    await requirePreprod();
     const candidate = await BrowserWallet.enable(connection.value);
     if ((await candidate.getNetworkId()) !== 0)
       throw new Error("Switch the wallet to Cardano Preprod.");
@@ -147,6 +155,7 @@ get<HTMLFormElement>("terms").addEventListener("submit", async (event) => {
     };
     if (role !== "Buyer" || !pool || terms.financier !== pool.policy) throw new Error("Set the financier to the configured buyer pool policy.");
     const tx=await book.accept(wallet,terms);
+    await requirePreprod();
     await tx.sign();
     await tx.submit();
     message(`Submitted ${tx.txHash}. Invoice marker ${invoiceMarker(terms)}.`);
@@ -266,6 +275,7 @@ get<HTMLFormElement>("pool-form").addEventListener("submit", async (event) => {
       default:
         throw new Error("Choose a pool action.");
     }
+    await requirePreprod();
     await tx.sign();
     await tx.submit();
     message(

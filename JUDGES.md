@@ -43,3 +43,7 @@ Observed supplier payment: 8,000,000 lovelace. Aiken checked the negative fundin
 4. To **verify existing receipts**, use the provider key and the published receipt file with `just verify-receipts path/to/receipts.jsonl`. The verifier reads confirmed inputs and outputs. No signing wallet or new transactions are needed.
 
 Public Preprod evidence and team-member attribution remain pending. These local receipts cannot be verified on a public explorer.
+
+## Clean-checkout result
+
+At core commit `de49f10`, `just verify` exited 0. The full ledger run passed 12 tests across five files in 575.38 seconds. The four-scenario case took 181.227 seconds. A separate 500-sample run passed 49 Aiken tests, including three properties, with zero warnings. Chrome exercised all four frontend role selectors on loopback. Demeter’s configured port answered the authenticated genesis check with network magic 2 (Preview). Preprod requires magic 1. The deployment guard stopped before signing.

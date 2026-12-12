@@ -10,7 +10,11 @@ export default defineConfig(({ mode }) => {
   const { endpoint, headers } = preprodProvider(config);
   return {
     plugins: [nodePolyfills({ include: ['buffer','crypto','events','stream','process','util','vm'], globals: { Buffer: true, global: true, process: true } })],
-    build: { target: 'esnext' },
+    build: {
+      target: 'esnext',
+      // Preserve CommonJS initialization order in Mesh's CBOR dependency cycle.
+      commonjsOptions: { strictRequires: true },
+    },
     server: {
       port: 4173,
       fs: { allow: [searchForWorkspaceRoot(repository), repository] },

@@ -35,6 +35,7 @@ export async function fund(request) {
   } catch {
     return error("Enter a valid Preprod payment address.", 400);
   }
+  let step = "network";
   try {
     const { endpoint, headers } = preprodProvider(env);
     const genesis = await fetch(endpoint.href + "/genesis", { headers, redirect: "error", signal: AbortSignal.timeout(8000) });
@@ -42,30 +43,42 @@ export async function fund(request) {
       throw new Error("Expected Preprod");
     const day = new Date().toISOString().slice(0, 10);
     const prefix = "invoiceflow:preprod:faucet:";
+    step = "rate-limit-store";
     const response = await fetch(redis.url, {
       method: "POST", headers: { authorization: "Bearer " + redis.token, "content-type": "application/json" },
       body: JSON.stringify(["EVAL", reserve, "4", prefix + day + ":address:" + digest(address),
         prefix + day + ":ip:" + digest(ip), prefix + day + ":total", prefix + "lock", "1", "3", "25"]),
       redirect: "error", signal: AbortSignal.timeout(5000),
     });
-    if (!response.ok) throw new Error("Rate limit store unavailable");
+    if (!response.ok) {
+      console.error("Faucet Redis HTTP status", response.status);
+      return error("The faucet rate-limit store is unavailable.", 503);
+    }
     const { result } = await response.json();
     if (result === -1) return error("The faucet is processing a request. Try again in two minutes.", 429);
     if (result === 0) return error("Today’s faucet limit has been reached. Try again after midnight UTC.", 429);
     if (result !== 1) throw new Error("Rate limits unavailable");
+    step = "wallet";
     const url = new URL(endpoint);
     if (headers["dmtr-api-key"]) url.hostname = headers["dmtr-api-key"] + "." + url.hostname;
     const provider = new BlockfrostProvider(headers.project_id ?? url.href);
     const wallet = new MeshWallet({ networkId: 0, fetcher: provider, submitter: provider,
       key: { type: "mnemonic", words: env.FAUCET_MNEMONIC.trim().split(/\s+/) } });
     await wallet.init();
+    step = "build";
     const tx = await new TxBuilder({ provider, network: "preprod" }).build(
       [output({ address, value: { lovelace: 150_000_000n } })], { payer: wallet },
     );
+    step = "sign";
     await tx.sign();
+    step = "submit";
     await tx.submit();
     return Response.json({ hash: tx.txHash });
-  } catch {
+  } catch (err) {
+    // Provider exceptions can contain the credentialed URL. Emit only fixed diagnostics.
+    const code = err?.code;
+    console.error("Faucet failed at", step,
+      typeof code === "string" && /^[A-Z_0-9]{3,42}$/.test(code) ? code : "error");
     return error("Test ADA funding could not be confirmed. Check the wallet balance before retrying.", 503);
   }
 }

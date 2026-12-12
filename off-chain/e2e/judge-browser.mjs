@@ -44,7 +44,11 @@ try {
       await page.locator("#pool-submit").click();
       await confirm(/^Submitted /);
     }
+    const fundingResponse = page.waitForResponse(response => response.url().endsWith("/api/faucet") && response.request().method() === "POST");
     await page.getByRole("button", { name: "Request test ADA" }).click();
+    const faucet = await fundingResponse;
+    const funding = await faucet.json();
+    assert.ok(faucet.ok(), "Faucet HTTP " + faucet.status() + " · " + funding.error);
     await confirm(/Test ADA sent/);
     await page.getByRole("button", { name: "Set up three demo roles" }).click();
     await status.filter({ hasText: "Demo ready" }).waitFor({ timeout: 1_500_000 });

@@ -2,9 +2,11 @@ use aiken/collection/dict
 use aiken/collection/list
 use aiken/crypto.{VerificationKeyHash}
 use aiken/interval
+use aiken/primitive/bytearray
 use cardano/address.{Script, VerificationKey, from_script}
 use cardano/assets.{AssetName, PolicyId, lovelace_of, quantity_of}
 use cardano/transaction.{InlineDatum, OutputReference, Transaction, find_input}
+use contracts_library/settings/types.{SettingsDatum}
 use credit.{authorized}
 use credit_action.{
   Action, Close, Deposit, Draw, Freeze, Pay, Reserve, Resume, Withdraw,
@@ -530,4 +532,65 @@ test maturity_allows_default_close() {
 
 test reject_close_before_maturity() fail {
   default_fixture(99_999)
+}
+
+fn deposit_at_capacity(lender_number: Int) -> Bool {
+  let positions = list.map(
+    list.range(1, 32),
+    fn(n) { Position { key: bytearray.from_int_big_endian(n, 28), shares: 1 } },
+  )
+  let lender = bytearray.from_int_big_endian(lender_number, 28)
+  let state = PoolState { ..empty(), positions, shares: 32, available: 32 }
+  let after = PoolState {
+    ..state,
+    positions: change_position(positions, lender, 1),
+    shares: 33,
+    available: 33,
+  }
+  let current: Data = credit.Settings {
+    params: credit.Parameters {
+      paused: False,
+      buyer: mock_lender,
+      advance_bps: 8000,
+      exposure_cap: 800000,
+      recourse_bps: 1000,
+      origination_bps: 100,
+      spread_share_bps: 2000,
+      curve: finance.Curve {
+        base: 200,
+        slope1: 600,
+        slope2: 1500,
+        optimal: 8000,
+      },
+    },
+  }
+  let settings = helpers.mock_settings_input(False)
+  let config = transaction.Input {
+    ..settings,
+    output: transaction.Output {
+      ..settings.output,
+      datum: InlineDatum(
+        SettingsDatum { current, next: None, next_apply: None },
+      ),
+    },
+  }
+  let ref = helpers.mock_output_reference(0)
+  let tx = Transaction {
+    ..transaction.placeholder,
+    inputs: [
+      transaction.Input { output_reference: ref, output: vault_output(state) },
+    ],
+    reference_inputs: [config],
+    extra_signatories: [lender],
+    outputs: [vault_output(after)],
+  }
+  run_action(state, Deposit { lender, amount: 1 }, ref, tx)
+}
+
+test existing_lender_can_deposit_at_capacity() {
+  deposit_at_capacity(32)
+}
+
+test reject_new_lender_at_capacity() fail {
+  deposit_at_capacity(33)
 }

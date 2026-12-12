@@ -4,8 +4,25 @@
   "buildCommand": "sh off-chain/scripts/build-hosted.sh",
   "outputDirectory": "off-chain/web/dist",
   "rewrites": [
-    { "source": "/chain/:path*", "destination": "/api/chain?path=:path*" },
-    { "source": "/status", "destination": "/index.html" },
-    { "source": "/verify-receipts", "destination": "/index.html" }
-  ]
+    {
+      "source": "/chain/:path*",
+      "destination": "/api/chain?path=:path*"
+    },
+    {
+      "source": "/status",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/verify-receipts",
+      "destination": "/index.html"
+    }
+  ],
+  "functions": {
+    "api/chain.mjs": {
+      "includeFiles": "off-chain/src/preprod-provider.mjs"
+    },
+    "api/faucet.mjs": {
+      "includeFiles": "off-chain/src/{host-faucet,preprod-provider}.mjs"
+    }
+  }
 }

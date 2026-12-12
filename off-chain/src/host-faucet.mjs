@@ -1,6 +1,6 @@
 import { BlockfrostProvider, MeshWallet, TxBuilder, deserializeAddress, output } from "@meshsdk/core";
 import { createHash } from "node:crypto";
-import { preprodProvider } from "./preprod-provider.ts";
+import { preprodProvider } from "./preprod-provider.mjs";
 
 const reserve = `
 if redis.call('EXISTS', KEYS[4]) == 1 then return -1 end

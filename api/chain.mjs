@@ -1,4 +1,4 @@
-import { preprodProvider } from "../off-chain/src/preprod-provider.ts";
+import { preprodProvider } from "../off-chain/src/preprod-provider.mjs";
 
 const hash = "[a-f0-9]{64}";
 const readPath = new RegExp(

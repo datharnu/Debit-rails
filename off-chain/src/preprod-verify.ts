@@ -1,4 +1,4 @@
-import { preprodProvider } from "./preprod-provider.js";
+import { preprodProvider } from "./preprod-provider.mjs";
 import { config } from "dotenv";
 
 config({ path: "../.env.local", override: false });

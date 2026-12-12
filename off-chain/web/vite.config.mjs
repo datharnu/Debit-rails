@@ -1,4 +1,4 @@
-import { preprodProvider } from "../src/preprod-provider.ts";
+import { preprodProvider } from "../src/preprod-provider.mjs";
 import { defineConfig, loadEnv, searchForWorkspaceRoot } from "vite";
 import { nodePolyfills } from "vite-plugin-node-polyfills";
 import { fileURLToPath } from "node:url";

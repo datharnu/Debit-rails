@@ -129,3 +129,5 @@ The following setup transactions came from an earlier Preprod attempt and were i
 ## Clean-checkout result
 
 At core commit `de49f10`, `just verify` exited 0. The full ledger run passed 12 tests across five files in 575.38 seconds. The four-scenario case took 181.227 seconds. A separate 500-sample run passed 49 Aiken tests, including three properties, with zero warnings. Chrome exercised all four frontend role selectors on loopback. In that earlier run Demeter’s configured port answered the authenticated genesis check with network magic 2 (Preview). Preprod requires magic 1. The deployment guard stopped before signing.
+
+The updated replay code passed the strict clean-checkout local gate with 12 off-chain tests in 576.40 seconds. A public setup-only file was correctly rejected by the four-scenario receipt verifier.

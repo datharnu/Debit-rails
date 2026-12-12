@@ -46,11 +46,16 @@ export async function runCore(
       // A provider can index a transaction before its address index catches up.
       // Wait until none of the wallet inputs it consumed are offered again.
       const spent = new Set(tx.inputs.map(i => i.txHash + "#" + i.outputIndex));
-      const spentAddresses = new Set(tx.inputs.map(input => input.address));
-      const deadline = Date.now() + 120000;
-      for (const address of spentAddresses) {
-        while ((await provider.fetchAddressUTxOs(address)).some(u =>
-          spent.has(u.input.txHash + "#" + u.input.outputIndex))) {
+      const changedAddresses = new Set(tx.inputs.map(input => input.address));
+      for (const output of tx.outputs) changedAddresses.add(output.address);
+      const deadline = Date.now() + 120_000;
+      for (const address of changedAddresses) {
+        const created = tx.outputs.filter(output => output.address === address);
+        while (true) {
+          const live = await provider.fetchAddressUTxOs(address);
+          if (!live.some(u => spent.has(u.input.txHash + "#" + u.input.outputIndex)) &&
+              created.every(output => live.some(u => u.input.txHash === tx.txHash &&
+                u.input.outputIndex === output.outputIndex))) break;
           if (Date.now() >= deadline) throw new Error("Preprod address index did not catch up.");
           await new Promise(resolve => setTimeout(resolve, 2000));
         }

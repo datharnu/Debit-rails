@@ -22,7 +22,10 @@ export async function fund(request) {
   if (request.method !== "POST") return error("Use the test wallet funding button.", 405);
   if (env.FAUCET_ENABLED !== "true") return error("Test ADA funding is currently disabled.", 503);
   const ip = request.headers.get("x-vercel-forwarded-for");
-  if (!ip || !env.FAUCET_MNEMONIC || !env.UPSTASH_REDIS_REST_URL || !env.UPSTASH_REDIS_REST_TOKEN)
+  const redis = env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN
+    ? { url: env.UPSTASH_REDIS_REST_URL, token: env.UPSTASH_REDIS_REST_TOKEN }
+    : { url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN };
+  if (!ip || !env.FAUCET_MNEMONIC || !redis.url || !redis.token)
     return error("Test ADA funding is unavailable.", 503);
   let address;
   try {
@@ -39,8 +42,8 @@ export async function fund(request) {
       throw new Error("Expected Preprod");
     const day = new Date().toISOString().slice(0, 10);
     const prefix = "invoiceflow:preprod:faucet:";
-    const response = await fetch(env.UPSTASH_REDIS_REST_URL, {
-      method: "POST", headers: { authorization: "Bearer " + env.UPSTASH_REDIS_REST_TOKEN, "content-type": "application/json" },
+    const response = await fetch(redis.url, {
+      method: "POST", headers: { authorization: "Bearer " + redis.token, "content-type": "application/json" },
       body: JSON.stringify(["EVAL", reserve, "4", prefix + day + ":address:" + digest(address),
         prefix + day + ":ip:" + digest(ip), prefix + day + ":total", prefix + "lock", "1", "3", "25"]),
       redirect: "error", signal: AbortSignal.timeout(5000),

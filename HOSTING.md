@@ -14,6 +14,8 @@ Set the Root Directory to the repository root (`.`). The committed Vercel config
 
 Add the credentials in the host dashboard. The faucet allocates 150 tADA per accepted request, up to one per address, three per IP and 25 globally per UTC day. Atomic Redis counters persist across deployments using the same database. A failed or uncertain delivery counts toward the limits. A two-minute lease spaces requests to protect the faucet wallet from overlapping spends.
 
+Vercel Marketplace Upstash Redis can supply `KV_REST_API_URL` and `KV_REST_API_TOKEN` directly. The server accepts that pair or the explicit Upstash pair above. Use one complete pair.
+
 ## Judge flow
 
 Open the homepage, create a test wallet, request test ADA, then set up the three demo roles after funding confirms. The buyer wallet funds the session and creates a buyer-specific registry and pool. The supplier and lender keys live in the open tab. Follow the sequence shown after setup and wait for each Preprod confirmation.

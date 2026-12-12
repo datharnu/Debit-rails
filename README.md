@@ -113,7 +113,11 @@ Run `cd on-chain && aiken check -D --max-success 500` to repeat the randomized c
 
 ## Roadmap
 
-The reverse auction and its single- and multi-bidder replays remain roadmap. A dispute window and adjudication follow. Tranches and a yield view are design proposals. [Scope and limits](LIMITS.md)
+The submitted core uses the pool’s utilization-based rate. The reverse auction is designed and prototyped on the separate `stretch/reverse-auction` branch. It remains roadmap for the submitted core.
+
+To integrate the auction, the draw must read the authenticated live pool datum as a reference input and compute the reserve rate on-chain. Lenders must commit actual funds with their bids. A Cardano Preprod replay must verify the pool-rate fallback with one bidder and the winning discount with multiple bidders.
+
+A dispute window, adjudication, tranches, and a yield view are also roadmap. [Scope and limits](LIMITS.md)
 
 ## Hosted judge frontend
 

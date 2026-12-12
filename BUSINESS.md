@@ -14,6 +14,12 @@ Recompute the example with `node scripts/business-economics.mjs`. The input is t
 
 The model assumes one fully repaid invoice, 1,000,000 units of lendable cash before funding, a separately prefunded 20,000-unit reserve, an 80% advance, an 8% annual rate on a 365-day basis, one billed day, a 10% recourse holdback, a 1% origination fee on principal, and a 20% protocol share of gross interest. It floors advance, gross interest and fees, rounds recourse up to a whole unit, and assumes no credit loss in this specific scenario. Costs and demand remain unmeasured. The 8,035-unit result is gross protocol revenue in valueless TEST_USD and is the maximum combined cost and loss at break-even.
 
+## Reverse-auction roadmap
+
+The submitted business example uses the pool’s utilization-based rate and its observed replay payouts. A reverse auction has been designed and prototyped on `stretch/reverse-auction`. Its proposed benefit is a potentially lower financing charge when funded lenders compete. The auction sits outside the submitted core and contributes no revenue or savings to the example above.
+
+A deployed auction needs to read the authenticated live pool datum as a reference input to compute the reserve rate on-chain, require funded lender commitments, and complete single- and multi-bidder replays on Cardano Preprod. Those replays would show the pool-rate fallback and any realized rate improvement under the fixture terms.
+
 ## Pilot and discovery
 
 An AP lead would identify a stable reference on a redacted payable and identify the person authorized to sign. A supplier would compare usable cash, collection terms and conversion costs with their current offer. A factor would review the buyer, recourse and collection route and provide a written indicative quote. Compare approval-to-usable-cash time, all-in cost and failed payments against that existing route. Obtain consent before handling private records.

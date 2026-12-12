@@ -37,4 +37,4 @@ Cardano lets the draw spend the unique accepted invoice and authenticated pool o
 
 The first commit is the unmodified cardano-init scaffold. ContractsLibrary supplies Settings, delayed proposal and apply, credential authorization and stake-script registration. MeshJS builds transactions. Yaci runs the integration ledger. Demeter is the configured Preprod provider. [Code and licenses](PROVENANCE.md) · [Tool friction](FRICTION.md) · [Judging criteria](RUBRIC_MAP.md)
 
-The [CI definition](.github/check.yml) runs the strict gate and bundles the browser app. Automatic push runs are pending GitHub workflow authorization. The completed local run is recorded in [JUDGES.md](JUDGES.md).
+The [CI workflow](.github/workflows/check.yml) runs the strict gate and bundles the browser app on pushes and pull requests. The completed local run is recorded in [JUDGES.md](JUDGES.md).

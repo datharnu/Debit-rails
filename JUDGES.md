@@ -99,7 +99,7 @@ At funding, each supplier receives 720,000 TEST_USD units after an 80,000-unit h
 
 Setup transactions from the first deployment attempt were located independently through Demeter and Koios. These transactions establish setup progress. Settlement requires a separate confirmed close for each scenario.
 
-The full-repayment scenario reached a confirmed close. The public funding and close datums show a lender cash increase of 800,140, supplier payout of 271,825, protocol fee of 8,035, and reserve remaining of 20,000 TEST_USD. The replay stopped before lender redemption and did not produce a complete scenario manifest.
+The full-repayment scenario reached a confirmed close. The public funding and close datums show a lender cash increase of 800,140, supplier payout of 271,825, protocol fee of 8,035, and reserve remaining of 20,000 TEST_USD. The replay stopped before lender redemption and did not produce a complete scenario manifest. A later run confirmed both lender deposits, then the submission backend rejected arbiter freeze with `BadInputsUTxO` and `ValueNotConservedUTxO` after its inputs were visible to the address index. The later run produced no complete scenario receipts.
 
 | Scenario | Acceptance | Funding | Repayment | Settlement |
 | --- | --- | --- | --- | --- |

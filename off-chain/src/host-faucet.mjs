@@ -59,9 +59,10 @@ export async function fund(request) {
     if (result === 0) return error("Today’s faucet limit has been reached. Try again after midnight UTC.", 429);
     if (result !== 1) throw new Error("Rate limits unavailable");
     step = "wallet";
-    const url = new URL(endpoint);
-    if (headers["dmtr-api-key"]) url.hostname = headers["dmtr-api-key"] + "." + url.hostname;
-    const provider = new BlockfrostProvider(headers.project_id ?? url.href);
+    // The production chain function authenticates to Demeter via headers.
+    const production = env.VERCEL_PROJECT_PRODUCTION_URL ?? "invoice-flow-odunayo.vercel.app";
+    if (!/^[a-z0-9.-]+$/.test(production)) throw new Error("Invalid production hostname");
+    const provider = new BlockfrostProvider("https://" + production + "/chain");
     const wallet = new MeshWallet({ networkId: 0, fetcher: provider, submitter: provider,
       key: { type: "mnemonic", words: env.FAUCET_MNEMONIC.trim().split(/\s+/) } });
     await wallet.init();

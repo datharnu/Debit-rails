@@ -27,3 +27,19 @@ InvoiceFlow's contributions comprise the registry and acceptance semantics, cred
 | Off-chain Blake2b invoice identifier | [Noble Hashes src/blake2b.ts](https://github.com/paulmillr/noble-hashes/blob/1794b87cc253e349a911a11faf4d44ac1c030320/src/blake2b.ts), MIT |
 | Browser adapters | [Vite Node polyfills src](https://github.com/davidmyersdev/vite-plugin-node-polyfills/tree/6df518bfada57a7c4d96667321e0d05ffafdf85f/src), MIT |
 | Yaci private ledger | [Yaci DevKit v0.12.0](https://github.com/bloxbean/yaci-devkit/tree/092380cb5c027f4f7473c72b99cb7f4fc5744b66), MIT for the launcher. Each runtime binary has its own upstream license. |
+
+## Hosted UI, tooling and verification
+
+| Use | Upstream path, commit and license |
+| --- | --- |
+| Aiken compiler | [crates/aiken, v1.1.24 source](https://github.com/aiken-lang/aiken/tree/bacbeb35fbc9f1db93cd2e1e93fb1d93053acb4a/crates/aiken), Apache-2.0. The installed binary comes from the official v1.1.24 release. |
+| Production and local frontend build | [Vite packages/vite](https://github.com/vitejs/vite/tree/076ba3b6a225b8cb878c1cd0a222674b6e5ef87d/packages/vite), MIT |
+| Off-chain tests | [Vitest packages/vitest](https://github.com/vitest-dev/vitest/tree/6eaad039603a4de39fddd1cf5f727391efe9974e/packages/vitest), MIT |
+| TypeScript compiler | [TypeScript src](https://github.com/microsoft/TypeScript/tree/c63de15a992d37f0d6cec03ac7631872838602cb/src), Apache-2.0 |
+| Environment loader | [dotenv lib/main.js](https://github.com/motdotla/dotenv/blob/c9e59a089d94642eea29a43f2ee1986a5afb99c6/lib/main.js), BSD-2-Clause |
+| Browser verification | [Playwright packages/playwright](https://github.com/microsoft/playwright/tree/adce3c22c64cc9d44cc8f45cc92b543e3e4bf385/packages/playwright), Apache-2.0 |
+| Secret-report scanner | [Gitleaks scan sources](https://github.com/gitleaks/gitleaks/tree/83d9cd684c87d95d656c1458ef04895a7f1cbd8e), MIT |
+| Hosted wallet and transaction tools | `off-chain/web/judge-session.ts` and `off-chain/src/host-faucet.mjs` use the pinned MeshJS wallet, provider and builder listed above. |
+| Hosted services | Vercel serves the frontend and functions. Demeter provides the Blockfrost-compatible Preprod API. The optional faucet calls the Upstash Redis HTTP API for counters. These are hosted services and their API client requests are authored in this repository. |
+
+The npm dependency graph and package versions are recorded in `off-chain/package-lock.json`. Third-party license notices ship in the package distributions.

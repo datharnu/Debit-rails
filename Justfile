@@ -68,3 +68,6 @@ verify-receipts file:
 verify:
     just build
     CARDANO_INIT_REQUIRE_DEVNET=1 just test
+
+done-check:
+    @sh scripts/done-check.sh

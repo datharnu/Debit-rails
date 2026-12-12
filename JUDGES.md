@@ -1,15 +1,18 @@
 # Judge checks
 
-| Claim | Command | Expected evidence |
-| --- | --- | --- |
-| Compiled validator and typed SDK | `just build` | Aiken writes the CIP-57 blueprint and TypeScript compiles. |
-| Registered payable terms, duplicate rejection, and one advance | `CARDANO_INIT_REQUIRE_DEVNET=1 just test` | Aiken validator checks and the local InvoiceFlow flow pass. The integration case emits its Settings, registry, acceptance and funding transaction IDs. |
-| Start the browser console | `just frontend` | Vite serves the role views locally on port 4173. When configured, the server proxies requests to Demeter Preprod. |
-| Check the sponsor service and network | `just preprod-check` | After the runner supplies a valid port key, Demeter returns the genesis data for preprod (network magic 1). |
+The commands below are the executable acceptance checks. Run them from the repository root with Node 22 or newer, Aiken v1.1.24, Yaci DevKit v0.12.0, just, and Gitleaks installed. The receipt verifier uses the hosted Preprod production proxy by default. Set `PREPROD_RECEIPTS` in the shell to point to a complete public manifest.
 
-## Core verification
+```sh judge-checks
+(cd on-chain && aiken check -D)
+(cd on-chain && aiken check -D --max-success 500)
+just build
+just verify
+just verify-receipts "$PREPROD_RECEIPTS"
+sh off-chain/scripts/build-hosted.sh
+node scripts/business-economics.mjs
+```
 
-Run `just verify` from the entry root with Node 22, just, Aiken v1.1.24 and Yaci DevKit 0.12.0 available. It runs the build and strict ephemeral devnet suite. The local harness signs synthetic transactions, waits for inclusion, and checks actual outputs against predetermined fixtures. The bundled scaffold also runs its two three-minute Settings waits. To repeat the randomized checks with 500 samples per property, run `cd on-chain && aiken check -D --max-success 500`.
+The four-scenario local proof below comes from the strict ephemeral devnet suite. The public hosted receipt page checks the confirmed full-repayment settlement. It does not provide four public redemption receipts. [Hosted settlement verifier](https://invoice-flow-odunayo.vercel.app/verify-receipts)
 
 The four rows below came from the same private Yaci run (network magic 42). Each close was queried again to check its antecedent input, pool balances, marked invoice, payout tags and lender redemption. Raw TEST_USD units are used throughout. The lender column is the amount credited to lender cash at settlement. The last column identifies a private-ledger transaction.
 
@@ -119,12 +122,7 @@ The following setup transactions came from an earlier Preprod attempt and were i
 | Launch invoice-book Settings | [`829c4d3c1ef453b5cf0e078bf796af2b9181fa6c653af4410e7452ca5796bb64`](https://preprod.cardanoscan.io/transaction/829c4d3c1ef453b5cf0e078bf796af2b9181fa6c653af4410e7452ca5796bb64) |
 | Initialize invoice registry | [`c8f826af8b8bc512224345745b1540ce96df990f54a020b3f96432d9dd5dda69`](https://preprod.cardanoscan.io/transaction/c8f826af8b8bc512224345745b1540ce96df990f54a020b3f96432d9dd5dda69) |
 
-## Run the public replay
-
-1. Copy `.env.example` to the ignored `.env.local`. Select a provider using [Preprod configuration](PREPROD_STATUS.md) and run `just preprod-check`. Run `just frontend` from a second terminal. Keep the provider key and all wallet mnemonics private.
-2. For a **new deployment**, configure three distinct disposable Preprod-only signing wallets. The buyer supplies faucet tADA for fees, collateral, seed outputs and the test-wallet outputs. Use multiple UTxOs, including one suitable for collateral. The local harness funded this wallet with 1,010 test ADA. Public funding requirements vary with protocol parameters. A dry wallet cannot deploy. Run `just preprod-replay`. The driver verifies network magic 1 before signing, registers the arbiter if necessary, applies a delayed Settings proposal and waits for maturity in the partial and default cases. It writes confirmed public metadata incrementally to `preprod-run-*/receipts.jsonl`. A new invocation creates an independent deployment.
-3. Set `INVOICEFLOW_PREPROD_DEPLOYMENT` to a receipt's public `book` object, `INVOICEFLOW_PREPROD_POOL` to its `pool` object and `INVOICEFLOW_PREPROD_TREASURY_ADDRESS` to its treasury address. Restart the frontend. Review a quote in the supplier wallet before signing. Input and output values are raw test-token units.
-4. To **verify existing receipts**, use the provider key and the published receipt file with `just verify-receipts path/to/receipts.jsonl`. The verifier reads confirmed inputs and outputs. No signing wallet or new transactions is needed.
+Public provider setup and operator replay steps are in [PREPROD_STATUS.md](PREPROD_STATUS.md).
 
 ## Clean-checkout result
 

@@ -17,3 +17,7 @@ The production browser bundle initially failed on the Mesh import of Node’s pb
 An authenticated request on the Preprod hostname returned Preview genesis (magic 2). The port key determines the serving network. Before signing, both the browser and replay CLI require Preprod magic 1. [Demeter port routing](https://demeter.run/docs/blockfrost)
 
 A later authenticated genesis check returned Preprod magic 1. MeshJS’s native Koios provider supplied protocol parameters and cost models. A registered, undelegated arbiter account returned `active=false` despite a confirmed registration. The replay now checks the latest registration certificate before deciding to register. [Provider checks](PREPROD_STATUS.md)
+
+Hosted CI saw Yaci Store freeze at height 4 while the private node advanced. The strict verification job failed before the ledger scenarios. Local clean-checkout verification completed the scenarios. [Hosted CI evidence](https://github.com/datharnu/Debit-rails/actions/runs/48977295671)
+
+On verified Preprod, several replay submissions hit a disagreement between indexed outputs and ledger input availability. The replay waits for consumed outputs to disappear and new outputs to appear in its address queries. A later freeze still received `BadInputsUTxO` and `ValueNotConservedUTxO`. The confirmed full-repayment close and the four-receipt gate are documented in [JUDGES.md](JUDGES.md).

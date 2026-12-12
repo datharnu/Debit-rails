@@ -1,0 +1,22 @@
+{
+  "scenario": "full",
+  "network": "local-devnet",
+  "expected": {
+    "lender": "800140",
+    "supplier": "271825",
+    "fee": "8035",
+    "reserve": "20000"
+  },
+  "actual": {
+    "lender": "800140",
+    "supplier": "271825",
+    "fee": "8035",
+    "reserve": "20000"
+  },
+  "funding": "80fa72e2547aba483c6196f81863fd67b222727b77210bf2b0ff039f160b3736",
+  "close": "631310afceb04b505593009243ee467ddc3de9bdd51f87c36d49b6d1012e3896",
+  "terms": {
+    "face": "1000000",
+    "advance": "800000"
+  }
+}

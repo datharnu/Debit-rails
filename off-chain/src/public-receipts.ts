@@ -6,17 +6,19 @@ import { scenarioCases } from "./cases.js";
 async function main() {
   const path = process.argv[2];
   if (!path) throw new Error("Supply the public receipts.jsonl path.");
-  const base = "http://127.0.0.1:4173/chain";
-  const genesis = await fetch(base + "/genesis");
+  const base = process.env.PREPROD_RECEIPTS_API ??
+    "https://invoice-flow-odunayo.vercel.app/chain";
+  const input = await readFile(path, "utf8");
+  const genesis = await fetch(base + "/genesis", { signal: AbortSignal.timeout(15000) });
   if (
     !genesis.ok ||
     Number(
       ((await genesis.json()) as { network_magic: number }).network_magic,
     ) !== 1
   )
-    throw new Error("A configured Preprod frontend proxy is required.");
+    throw new Error("A reachable Preprod frontend proxy is required.");
   const provider = new BlockfrostProvider(base);
-  const lines = (await readFile(path, "utf8"))
+  const lines = input
     .trim()
     .split(/\r?\n/)
     .map((l) => JSON.parse(l))
@@ -40,7 +42,8 @@ async function main() {
     );
   }
 }
-main().catch(() => {
+main().catch((error: NodeJS.ErrnoException) => {
+  if (error.code === "ENOENT") console.error("The public four-scenario receipt manifest is missing.");
   console.error(
     "Preprod verification failed. Check the network proxy, receipt set and confirmed outputs.",
   );

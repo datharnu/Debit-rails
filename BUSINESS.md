@@ -10,6 +10,10 @@ All amounts are raw units of the test token. In the full-repayment fixture, face
 
 Revenue of 8,035 is before underwriting, onboarding, collection, funding, reserve capital, chain fees and conversion costs. Their values and the pilot default rate are unverified. In this fixture, operating cost and any protocol-borne credit loss must total less than 8,035 per completed advance for a positive contribution. The protocol reserve needs an actual contributor. The prototype accepts voluntary contributions and does not assume a replenishment rate.
 
+Recompute the example with `node scripts/business-economics.mjs`. The input is the observed [private Yaci full-repayment row](evidence/business-replay.json), including its funding and close IDs and expected and actual payouts. Pass a replay JSONL path to recompute from another run with the same fixture terms.
+
+The model assumes one fully repaid invoice, 1,000,000 units of lendable cash before funding, a separately prefunded 20,000-unit reserve, an 80% advance, an 8% annual rate on a 365-day basis, one billed day, a 10% recourse holdback, a 1% origination fee on principal, and a 20% protocol share of gross interest. It floors advance, gross interest and fees, rounds recourse up to a whole unit, and assumes no credit loss in this specific scenario. Costs and demand remain unmeasured. The 8,035-unit result is gross protocol revenue in valueless TEST_USD and is the maximum combined cost and loss at break-even.
+
 ## Pilot and discovery
 
 An AP lead would identify a stable reference on a redacted payable and identify the person authorized to sign. A supplier would compare usable cash, collection terms and conversion costs with their current offer. A factor would review the buyer, recourse and collection route and provide a written indicative quote. Compare approval-to-usable-cash time, all-in cost and failed payments against that existing route. Obtain consent before handling private records.

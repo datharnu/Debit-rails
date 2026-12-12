@@ -104,3 +104,5 @@ Public verification of all four credit scenarios gates the reverse auction and i
 ## Hosted judge frontend
 
 The hosted build provides an extension-free demo, network status and a published Preprod settlement verifier. [Host configuration and browser test](HOSTING.md)
+
+The full submission gate is `just done-check`. It requires four published Preprod receipts, including redemption, along with the strict local checks. [Acceptance commands](JUDGES.md)

@@ -10,3 +10,5 @@
 - Verified the complete local gate from a clean checkout and added an explicit browser Preprod genesis check before wallet authorization and signing.
 
 - Added paired deposit tests for the 32-lender limit. Aiken passed 48 unit tests and three 500-sample properties (1,548 checks, zero warnings).
+
+- Added a submission gate, reproducible unit economics, a hosted demo script, and the final form draft. The gate requires a complete public receipt set.

@@ -16,3 +16,14 @@
 | Test and browser dependencies | `aiken-lang/fuzz` v3.0.0 (Apache-2.0) provides property generators. `vite-plugin-node-polyfills` 0.24.0 (MIT) supplies the runtime adapters required by Mesh in the browser. JS transitive versions and licenses are recorded in the lockfile and package notices. |
 
 InvoiceFlow's contributions comprise the registry and acceptance semantics, credit state and two-script draw, signed recourse, rate and integer settlement functions, buyer-shard accounting, tagged payout checks, wallet views and ledger replay. The test denomination represents no claim on an issuer.
+
+## Additional imported components
+
+| Use | Source and license |
+| --- | --- |
+| Aiken ledger types, interval and asset functions | [aiken-lang/stdlib, lib/cardano and lib/aiken](https://github.com/aiken-lang/stdlib/tree/dfdf5ffc4fa28896c075f06faf2bf6709a11cc5e/lib), Apache-2.0 |
+| Property generators | [aiken-lang/fuzz, lib/aiken/fuzz.ak](https://github.com/aiken-lang/fuzz/blob/96b6ecea3669e5c71dfda40f5669872b1d9af11d/lib/aiken/fuzz.ak), Apache-2.0 |
+| MeshJS wallet, builder and provider exports | [Mesh packages/mesh-core](https://github.com/MeshJS/mesh/tree/1f362f89f563a9e796a809ab809169b1cc37747e/packages/mesh-core), Apache-2.0 |
+| Off-chain Blake2b invoice identifier | [Noble Hashes src/blake2b.ts](https://github.com/paulmillr/noble-hashes/blob/1794b87cc253e349a911a11faf4d44ac1c030320/src/blake2b.ts), MIT |
+| Browser adapters | [Vite Node polyfills src](https://github.com/davidmyersdev/vite-plugin-node-polyfills/tree/6df518bfada57a7c4d96667321e0d05ffafdf85f/src), MIT |
+| Yaci private ledger | [Yaci DevKit v0.12.0](https://github.com/bloxbean/yaci-devkit/tree/092380cb5c027f4f7473c72b99cb7f4fc5744b66), MIT for the launcher. Each runtime binary has its own upstream license. |

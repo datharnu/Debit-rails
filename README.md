@@ -36,3 +36,5 @@ flowchart LR
 Cardano lets the draw spend the unique accepted invoice and authenticated pool output in one transaction. Settlement records lender cash and the remaining reserve in the pool datum. Distinct inline payout tags identify cash paid to the supplier and fee recipient. The marker prevents repeated funding of the same canonical payable **inside this registry on Cardano**. Assignments elsewhere and delivery of goods require off-chain checks. [Protocol](spec/invoiceflow.md) · [Security tests](SECURITY.md)
 
 The first commit is the unmodified cardano-init scaffold. ContractsLibrary supplies Settings, delayed proposal and apply, credential authorization and stake-script registration. MeshJS builds transactions. Yaci runs the integration ledger. Demeter is the configured Preprod provider. [Code and licenses](PROVENANCE.md) · [Tool friction](FRICTION.md) · [Judging criteria](RUBRIC_MAP.md)
+
+The [CI definition](.github/check.yml) runs the strict gate and bundles the browser app. Automatic push runs are pending GitHub workflow authorization. The completed local run is recorded in [JUDGES.md](JUDGES.md).

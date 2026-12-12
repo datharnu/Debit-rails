@@ -2,7 +2,34 @@
 
 InvoiceFlow lets an approved buyer sign a payable and a supplier draw working capital against it. Lenders provide one test currency to the buyer’s pool. The supplier receives the advance less a disclosed recourse holdback. At settlement, anyone can check where the money went. The customer hypothesis is a distributor, its repeat suppliers and a financing partner. Proposed revenue is an origination fee plus a share of financing income. [Business example](BUSINESS.md)
 
-**Unaudited testnet prototype.** The four pooled credit scenarios have run on a private Cardano devnet with valueless TEST_USD. The public Demeter Preprod deployment, script addresses, policy IDs and transaction receipts are unverified. [Evidence and reproduction](JUDGES.md)
+**Built by Emmanuel Olagbemisoye, solo builder**, for Build DeFi on Cardano. InvoiceFlow is an unaudited testnet prototype. All amounts below are raw units of a valueless test currency, TEST_USD.
+
+## What the replay demonstrates
+
+A supplier holds an approved invoice for 1,000,000 units. The pool advances 800,000 and holds 80,000 of that advance as supplier recourse. The supplier can spend 720,000 immediately. On full repayment the lender earns 140, and the protocol receives 8,000 in origination fees plus 35 as its share of financing income. These are synthetic terms. The proposed first customers are a Lagos distributor, its repeat suppliers and a financing partner. Customer interviews, underwriting costs and willingness to pay remain open questions. [Business case and discovery log](BUSINESS.md)
+
+| Private Yaci scenario | Lenders | Buyer repaid | Lender credit at close | Supplier at close | Protocol fee | Reserve left |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Full | 2 | 1,000,000 | 800,140 | 271,825 | 8,035 | 20,000 |
+| Partial | 2 | 715,000 | 800,140 | 0 | 0 | 14,860 |
+| Default | 2 | 0 | 100,000 | 0 | 0 | 0 |
+| Single lender | 1 | 1,000,000 | 800,140 | 271,825 | 8,035 | 20,000 |
+
+In the partial case the supplier’s 80,000 holdback and 5,140 of reserve cover the lender’s shortfall. In default, exhausting both yields 100,000 for lenders against the 800,140 claim. Each row compares independently specified expected payouts with values read back from the closing transaction. The verifier also follows the accepted invoice into funding and the closed pool into lender redemption. [Fixtures](off-chain/src/cases.ts) · [Receipt verifier](off-chain/src/receipt.ts) · [Transaction history](JUDGES.md)
+
+## Public Cardano Preprod transactions
+
+Setup transactions from the first deployment attempt were located independently through Demeter and Koios. These transactions establish setup progress. Settlement requires a separate confirmed close for each scenario.
+
+| Setup action | Preprod explorer |
+| --- | --- |
+| Register arbiter and prepare seeds | [`94545042689925c89e81816ecfb115aced361361fae06127e60223c836751ff4`](https://preprod.cardanoscan.io/transaction/94545042689925c89e81816ecfb115aced361361fae06127e60223c836751ff4) |
+| Mint TEST_USD | [`1f88202abd445c09834e93c4ac92de384fe083d23a7da5ebc44fcea4a03c268b`](https://preprod.cardanoscan.io/transaction/1f88202abd445c09834e93c4ac92de384fe083d23a7da5ebc44fcea4a03c268b) |
+| Distribute fixture balances | [`e20ac1017890135c5c67abbb4dc796cbf2e1c23a31992af4b35c888a5ed95b80`](https://preprod.cardanoscan.io/transaction/e20ac1017890135c5c67abbb4dc796cbf2e1c23a31992af4b35c888a5ed95b80) |
+| Launch invoice-book Settings | [`829c4d3c1ef453b5cf0e078bf796af2b9181fa6c653af4410e7452ca5796bb64`](https://preprod.cardanoscan.io/transaction/829c4d3c1ef453b5cf0e078bf796af2b9181fa6c653af4410e7452ca5796bb64) |
+| Initialize invoice registry | [`c8f826af8b8bc512224345745b1540ce96df990f54a020b3f96432d9dd5dda69`](https://preprod.cardanoscan.io/transaction/c8f826af8b8bc512224345745b1540ce96df990f54a020b3f96432d9dd5dda69) |
+
+For provider setup, copy [.env.example](.env.example) to `.env.local` and follow the [Preprod configuration](PREPROD_STATUS.md). Run `just preprod-check` before connecting a test wallet.
 
 ## Run
 
@@ -38,3 +65,26 @@ Cardano lets the draw spend the unique accepted invoice and authenticated pool o
 The first commit is the unmodified cardano-init scaffold. ContractsLibrary supplies Settings, delayed proposal and apply, credential authorization and stake-script registration. MeshJS builds transactions. Yaci runs the integration ledger. Demeter is the configured Preprod provider. [Code and licenses](PROVENANCE.md) · [Tool friction](FRICTION.md) · [Judging criteria](RUBRIC_MAP.md)
 
 The [CI workflow](.github/workflows/check.yml) runs the strict gate and bundles the browser app on pushes and pull requests. The completed local run is recorded in [JUDGES.md](JUDGES.md).
+
+
+## Contract and wallet behavior
+
+| Stage | What the contracts enforce | What the participant sees |
+| --- | --- | --- |
+| Register a payable | The buyer signs the terms. The registry checks the buyer-scoped payable digest, records it permanently and mints one marker NFT. Each registry holds up to 64 digests. | The buyer submits terms. A supplier can look up the marker and see whether the invoice is accepted or funded. |
+| Price and fund | The invoice and pool scripts check each other in the same transaction. The pool checks buyer identity, exposure cap, available cash and supplier consent. The rate follows post-draw utilization. The advance and fees round down, the recourse holdback and started financing days round up. | The supplier reviews the quote and signs the draw. The wallet receives the advance less recourse. |
+| Provide liquidity | A buyer pool tracks up to 32 lender positions in one unspent transaction output (UTxO). One loan can be active at a time. Lenders can deposit or redeem shares when the pool has no outstanding loan. | The lender can inspect the pool, deposit and redeem. A competing spend requires a fresh transaction against the current pool output. |
+| Repay and settle | Repayments accumulate in escrow. Full payment permits immediate close. A short payment can close after maturity. Cash covers lenders first, then protocol fees, then the supplier. Losses use supplier recourse, then the prefunded reserve, then lender capital. | The waterfall explainer shows who receives money and who bears a loss. Lender proceeds remain in the pool until redemption. |
+| Administer | ContractsLibrary Settings authenticates configuration and delays the application of proposed changes. Credential authorization controls admin and arbiter actions. The registered stake script authorizes a freeze through a zero withdrawal. | A freeze stops new deposits and draws. Repayment, settlement and eligible withdrawals can continue. |
+
+Each pool enforces its own exposure cap. Independent pool deployments can fund the same buyer. The protocol depends on external checks for invoice authenticity, legal assignment and collections. [Protocol specification](spec/invoiceflow.md) · [Operational limits](LIMITS.md)
+
+## Security and verification
+
+Payout tags bind payments to a pool, invoice and role. Validators check the expected token balance, minimum ADA preservation, finite draw intervals and exact continuation datums. Negative tests cover unauthorized funding, duplicate markers, altered terms, repeated payouts, stale pool references and position limits. Three property tests exercise value conservation, payment order and nonnegative payouts. [Attack-to-test table](SECURITY.md) · [Threat model](THREAT_MODEL.md)
+
+Run `cd on-chain && aiken check -D --max-success 500` to repeat the randomized checks with warnings treated as errors. The strict devnet run and browser build are configured on push and pull requests. [Workflow](.github/workflows/check.yml) · [Recorded CI run](https://github.com/datharnu/Debit-rails/actions/runs/48942001906)
+
+## Roadmap
+
+Public verification of all four credit scenarios gates the reverse auction and its single- and multi-bidder replays. A dispute window and adjudication follow. Tranches and a yield view are design proposals. [Scope and limits](LIMITS.md)

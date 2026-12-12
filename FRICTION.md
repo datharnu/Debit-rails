@@ -15,3 +15,5 @@ Sources include the [pinned generator](https://github.com/input-output-hk/cardan
 The production browser bundle initially failed on the Mesh import of Node’s pbkdf2Sync. The Vite integration now supplies browser polyfills. A large SDK bundle remains a first-load cost.
 
 An authenticated request on the Preprod hostname returned Preview genesis (magic 2). The port key determines the serving network. Before signing, both the browser and replay CLI require Preprod magic 1. [Demeter port routing](https://demeter.run/docs/blockfrost)
+
+A later authenticated genesis check returned Preprod magic 1. MeshJS’s native Koios provider supplied protocol parameters and cost models. A registered, undelegated arbiter account returned `active=false` despite a confirmed registration. The replay now checks the latest registration certificate before deciding to register. [Provider checks](PREPROD_STATUS.md)

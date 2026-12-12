@@ -29,7 +29,7 @@ let role = "Supplier";
 try {
   if (!__CHAIN_CONFIGURED__)
     throw new Error(
-      "Add your Demeter Preprod port key to .env.local to enable chain access.",
+      "Add your Preprod provider key to .env.local to enable chain access.",
     );
   if (!__PUBLIC_DEPLOYMENT__)
     throw new Error(
@@ -48,9 +48,10 @@ try {
 
 async function requirePreprod() {
   const response = await fetch('/chain/genesis', {signal: AbortSignal.timeout(10000)});
-  if (!response.ok) throw new Error('Demeter Preprod genesis is unavailable.');
+  if (!response.ok) throw new Error('Provider genesis is unavailable.');
   const genesis = await response.json();
-  if (Number(genesis.network_magic) !== 1) throw new Error('Wrong Demeter network. Select a Cardano Preprod port (magic 1).');
+  const magic = Number(genesis.network_magic);
+  if (magic !== 1) throw new Error(`This deployment requires Preprod (1). Provider returned network magic ${magic}.`);
 }
 
 function refreshWallets() {

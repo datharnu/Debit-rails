@@ -38,9 +38,25 @@ export async function runCore(
     throw new Error("Use three distinct test payment credentials.");
   const builder = new TxBuilder({ provider, network });
   async function confirm(stage: string, tx: BuiltTx) {
+    if (publicNet) console.log("Submitting on Preprod", stage, tx.txHash);
     await tx.sign();
     await tx.submit();
     await waitForTx(provider, tx.txHash, undefined, 300000);
+    if (publicNet) {
+      // A provider can index a transaction before its address index catches up.
+      // Wait until none of the wallet inputs it consumed are offered again.
+      const spent = new Set(tx.inputs.map(i => i.txHash + "#" + i.outputIndex));
+      const payerAddresses = new Set(tx.inputs.map(i => i.address).filter(a =>
+        a === buyer.address || a === lender.address || a === supplier.address));
+      const deadline = Date.now() + 120000;
+      for (const address of payerAddresses) {
+        while ((await provider.fetchAddressUTxOs(address)).some(u =>
+          spent.has(u.input.txHash + "#" + u.input.outputIndex))) {
+          if (Date.now() >= deadline) throw new Error("Wallet address index did not catch up.");
+          await new Promise(resolve => setTimeout(resolve, 2000));
+        }
+      }
+    }
     record({ stage, hash: tx.txHash });
     return tx.txHash;
   }

@@ -21,15 +21,29 @@ In the partial case the supplier’s 80,000 holdback and 5,140 of reserve cover 
 
 Setup transactions from the first deployment attempt were located independently through Demeter and Koios. These transactions establish setup progress. Settlement requires a separate confirmed close for each scenario.
 
-The full-repayment scenario reached a confirmed close. The public funding and close datums show a lender cash increase of 800,140, supplier payout of 271,825, protocol fee of 8,035, and reserve remaining of 20,000 TEST_USD. The replay stopped before lender redemption and did not produce a complete scenario manifest.
+All four scenarios completed on **Cardano Preprod (network magic 1)**. The receipt verifier checks the acceptance-to-funding input, buyer payments, exact settlement balances and the first lender redemption from chain data. [Four verified receipts](evidence/preprod/receipts.jsonl)
 
-| Scenario | Acceptance | Funding | Repayment | Settlement |
-| --- | --- | --- | --- | --- |
-| Full repayment | [accept-full](https://preprod.cardanoscan.io/transaction/7b3ed22b47120a28eaa92eb26a424acc10493bf1e48ba22a64a68f970858f7ce) | [fund-full](https://preprod.cardanoscan.io/transaction/70096787f0c2cc0526d7ca8012e154d6d2bfcf8ffaefe83bef91a43dbfecc253) | [pay-full](https://preprod.cardanoscan.io/transaction/f68e528084ee3f39023e89fc6836ad662a51af2cd8dc101649a2e7295b80be21) | [close-full](https://preprod.cardanoscan.io/transaction/51850d03128ba062037df8536939e2aa010a0732d8e78f6d690edca655ec262e) |
+| Preprod scenario | Acceptance | Funding | Repayment | Settlement | First lender redemption |
+| --- | --- | --- | --- | --- | --- |
+| Full repayment | [Accept](https://preprod.cardanoscan.io/transaction/7b3ed22b47120a28eaa92eb26a424acc10493bf1e48ba22a64a68f970858f7ce) | [Fund](https://preprod.cardanoscan.io/transaction/70096787f0c2cc0526d7ca8012e154d6d2bfcf8ffaefe83bef91a43dbfecc253) | [Repay](https://preprod.cardanoscan.io/transaction/f68e528084ee3f39023e89fc6836ad662a51af2cd8dc101649a2e7295b80be21) | [Settle](https://preprod.cardanoscan.io/transaction/51850d03128ba062037df8536939e2aa010a0732d8e78f6d690edca655ec262e) | [Redeem](https://preprod.cardanoscan.io/transaction/5167732e66f166b29f9963554ff7190a17875f5e8f963986b10ff96be7a1576f) |
+| Partial repayment | [Accept](https://preprod.cardanoscan.io/transaction/c010de2c165598b2e82c857316b9c7b76a978303fc53500ffc44242b49286d60) | [Fund](https://preprod.cardanoscan.io/transaction/2d6a8fdadac5d66017b0523fc7e3cf0f5328cd05fcf1d07249736211af007098) | [Repay](https://preprod.cardanoscan.io/transaction/1a1a780d8cf1c73572489571e9b4583acc7adb4318ca621cb615c3984ce0755e) | [Settle](https://preprod.cardanoscan.io/transaction/01e650e4ef73c76c9e5f0e36a7c3486fd74a949543f95e3795bbc7097159a6e4) | [Redeem](https://preprod.cardanoscan.io/transaction/7c42e566a00c808579ece404c36431a2de6c9c7ce48d8484250988c417fd98fa) |
+| Buyer default | [Accept](https://preprod.cardanoscan.io/transaction/966494a77d60691996337e8f896d1182b54af583ee76d06e7b6f41eab61cb6c5) | [Fund](https://preprod.cardanoscan.io/transaction/dda4ec62c8091e5cfc423a087c64bb9c2d9eca3f00ba5e38472e9d0cc3923130) | No payment | [Settle](https://preprod.cardanoscan.io/transaction/3a674eddd807b10de0ae551c53cb5440800df8e97c3c9a37f5a541aedc6e88f4) | [Redeem](https://preprod.cardanoscan.io/transaction/9d17ec8ad8c452d943fd42cd72e553302c359df317231fb8e336dba9155e9be9) |
+| Single lender | [Accept](https://preprod.cardanoscan.io/transaction/c7cd3022ccb3a58bc5a4bc4ed2d74822b491aa30803b38d1ac1137f8a76bc5fe) | [Fund](https://preprod.cardanoscan.io/transaction/e88ef9187811f7cd2b44fe559d02c38c3891bdeb7a47b4739c29169a0878e21e) | [Repay](https://preprod.cardanoscan.io/transaction/6d61411ca6c98320dd0925b9fb0438b1bc6b612fba31ad83238da75302b89258) | [Settle](https://preprod.cardanoscan.io/transaction/0c34e9ea8ee0495daabc8ac33113759879d62cea1337e6972f1400e9ecb8c049) | [Redeem](https://preprod.cardanoscan.io/transaction/052461250532392c9aa780d41ca80408c7a4ed8a8d77a5ac6c85efda4ae403af) |
 
-| Full-repayment deployment | Script address | Policy ID |
+| Preprod script | Address | Policy ID |
 | --- | --- | --- |
-| Credit pool | `addr_test1wz54xqkzcjdeugw6c6gtg80rr0jjm7lwhjs9kuj0l7q629gps5fu5` | `a95302c2c49b9e21dac690b41de31be52dfbeebca05b724fff81a515` |
+| Invoice registry | `addr_test1wzkpstu7x6q05u6z8apjwnfwdv9k8qk5ur49xu6h4ufnnrqjrzydu` | `ac182f9e3680fa73423f43274d2e6b0b6382d4e0ea537357af13398c` |
+| Full repayment pool | `addr_test1wz54xqkzcjdeugw6c6gtg80rr0jjm7lwhjs9kuj0l7q629gps5fu5` | `a95302c2c49b9e21dac690b41de31be52dfbeebca05b724fff81a515` |
+| Partial repayment pool | `addr_test1wzwx2jx2a4a4umkn4mxptlf9yf4ee8wwdevn0cwzhhg6taq5nyda9` | `9c6548caed7b5e6ed3aecc15fd25226b9c9dce6e5937e1c2bdd1a5f4` |
+| Buyer default pool | `addr_test1wrtpsgdk3kz3g4p2p377jm23979njs833gh0548jk95p5zsy73nrf` | `d61821b68d8514542a0c7de96d512f8b3940f18a2efa54f2b1681a0a` |
+| Single lender pool | `addr_test1wrg25s25kf3pnlxrhj00vpf8ha3q5sj0pyxg9zer6suhaqg3fp69c` | `d0aa4154b26219fcc3bc9ef60527bf620a424f090c828b23d4397e81` |
+
+| Preprod scenario | Lender credit | Supplier payout | Protocol fee | Reserve left |
+| --- | ---: | ---: | ---: | ---: |
+| Full repayment | 800140 | 271825 | 8035 | 20000 |
+| Partial repayment | 800140 | 0 | 0 | 14860 |
+| Buyer default | 100000 | 0 | 0 | 0 |
+| Single lender | 800140 | 271825 | 8035 | 20000 |
 
 The following setup transactions came from an earlier Preprod attempt and were independently located through Demeter and Koios.
 
@@ -99,7 +113,7 @@ Run `cd on-chain && aiken check -D --max-success 500` to repeat the randomized c
 
 ## Roadmap
 
-Public verification of all four credit scenarios gates the reverse auction and its single- and multi-bidder replays. A dispute window and adjudication follow. Tranches and a yield view are design proposals. [Scope and limits](LIMITS.md)
+The reverse auction and its single- and multi-bidder replays remain roadmap. A dispute window and adjudication follow. Tranches and a yield view are design proposals. [Scope and limits](LIMITS.md)
 
 ## Hosted judge frontend
 

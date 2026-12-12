@@ -1,7 +1,9 @@
+import { execFileSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
-import { mkdtemp } from "node:fs/promises";
-import { resolve } from "node:path";
-import { runCore } from "./core-replay.js";
+import { mkdir, mkdtemp, readFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import { scenarioCases } from "./cases.js";
+import { runCore, type ReplayDeployment } from "./core-replay.js";
 import { authorityScript } from "./liquidity.js";
 import { config } from "dotenv";
 import {
@@ -50,6 +52,17 @@ async function replay() {
   const genesis = (await response.json()) as { network_magic?: number };
   const magic = Number(genesis.network_magic);
   if (magic !== 1) throw new Error(`Expected Preprod (1), received network magic ${magic}.`);
+  console.log("Cardano Preprod network_magic=" + magic);
+  const selected = process.env.PREPROD_SCENARIOS?.split(",") ?? scenarioCases.map(scenario => scenario.name);
+  if (!selected.length || new Set(selected).size !== selected.length ||
+      !selected.every(name => scenarioCases.some(scenario => scenario.name === name)))
+    throw new Error("Invalid PREPROD_SCENARIOS.");
+  const existing: ReplayDeployment | undefined = process.env.PREPROD_REUSE_DEPLOYMENT
+    ? JSON.parse(await readFile(resolve("..", process.env.PREPROD_REUSE_DEPLOYMENT), "utf8"))
+    : undefined;
+  const resumePoolTx = process.env.PREPROD_RESUME_POOL_TX;
+  if (resumePoolTx && (!existing || selected.length !== 1 || !/^[a-f0-9]{64}$/.test(resumePoolTx)))
+    throw new Error("Pool resume requires an existing deployment, one scenario and a valid transaction hash.");
   const buyer = await testWallet("INVOICEFLOW_BUYER_MNEMONIC");
   const financier = await testWallet("INVOICEFLOW_FINANCIER_MNEMONIC");
   const supplier = await testWallet("INVOICEFLOW_SUPPLIER_MNEMONIC");
@@ -69,6 +82,8 @@ async function replay() {
   const registered = certificates[0]?.action === "registered";
   const ledger = await mkdtemp(resolve("../preprod-run-"));
   console.log("Public transaction receipts directory", ledger);
+  const evidence = process.env.PREPROD_EVIDENCE ? resolve("..", process.env.PREPROD_EVIDENCE) : undefined;
+  if (evidence) await mkdir(dirname(evidence), { recursive: true });
   await runCore(
     provider,
     "preprod",
@@ -79,9 +94,20 @@ async function replay() {
         typeof v === "bigint" ? v.toString() : v,
       );
       appendFileSync(resolve(ledger, "receipts.jsonl"), line + "\n");
+      if (evidence && "scenario" in row) {
+        appendFileSync(evidence, line + "\n");
+        execFileSync("just", ["verify-receipts", evidence, String(row.scenario)], {
+          cwd: resolve(".."),
+          env: { ...process.env, PREPROD_RECEIPTS_API: proxy },
+          stdio: "inherit",
+        });
+      }
       console.log(line);
     },
     registered,
+    scenarioCases.filter(scenario => selected.includes(scenario.name)).map(scenario => scenario.name),
+    existing,
+    resumePoolTx,
   );
 }
 replay().catch((error: unknown) => {
@@ -91,10 +117,12 @@ replay().catch((error: unknown) => {
   let current: unknown = error;
   for (let depth = 0; current && depth < 5; depth++) {
     messages.push(String(current));
+    const code = (current as { code?: unknown }).code;
+    if (typeof code === "string" && /^[A-Z_0-9]{3,48}$/.test(code)) console.error("Provider or builder code", code);
     current = current instanceof Error ? current.cause : undefined;
   }
   const detail = messages.join(" ");
-  const labels = detail.match(/AssertionError|address index did not catch up|liquidity vault has not been initialized|BadInputsUTxO|ValueNotConservedUTxO|InsufficientCollateral|OutsideValidityIntervalUTxO|FeeTooSmallUTxO|NoCollateralInputs|not enough|insufficient|collateral|UTxO Balance Insufficient|already registered|StakeKeyRegisteredDELEG|failed to fetch|ECONNREFUSED|timeout|request failed with status code [0-9]{3}|evaluate|ScriptWitnessNotValidatingUTXOW|ExUnitsTooBigUTxO|missing input|selection|account|cost model|invalid transaction|ValidationTagMismatch|DeserialisationFailure|MissingVKeyWitnessesUTXOW|No UTxOs found|Expected Preprod/gi);
+  const labels = detail.match(/No authenticated pool matches the resume transaction|Only an untouched initialized pool can resume|Pool resume requires an existing deployment|Need a separate test ADA seed UTxO above 6 ADA|Cannot verify arbiter registration history|Invalid PREPROD_SCENARIOS|Unknown input|BadInputsUTxO|AssertionError|address index did not catch up|liquidity vault has not been initialized|BadInputsUTxO|ValueNotConservedUTxO|InsufficientCollateral|OutsideValidityIntervalUTxO|FeeTooSmallUTxO|NoCollateralInputs|not enough|insufficient|collateral|UTxO Balance Insufficient|already registered|StakeKeyRegisteredDELEG|failed to fetch|ECONNREFUSED|timeout|request failed with status code [0-9]{3}|evaluate|ScriptWitnessNotValidatingUTXOW|ExUnitsTooBigUTxO|missing input|selection|account|cost model|invalid transaction|ValidationTagMismatch|DeserialisationFailure|MissingVKeyWitnessesUTXOW|No UTxOs found|Expected Preprod/gi);
   console.error("Preprod replay stopped.", [...new Set(labels ?? [])].join(", ") || "Unclassified transaction or provider failure.");
   process.exitCode = 1;
 });

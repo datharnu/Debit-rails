@@ -5,6 +5,9 @@ import { scenarioCases } from "./cases.js";
 
 async function main() {
   const path = process.argv[2];
+  const single = process.argv[3];
+  const expected = single ? scenarioCases.filter(candidate => candidate.name === single) : scenarioCases;
+  if (expected.length === 0) throw new Error("Unknown scenario.");
   if (!path) throw new Error("Supply the public receipts.jsonl path.");
   const base = process.env.PREPROD_RECEIPTS_API ??
     "https://invoice-flow-odunayo.vercel.app/chain";
@@ -22,15 +25,15 @@ async function main() {
     .trim()
     .split(/\r?\n/)
     .map((l) => JSON.parse(l))
-    .filter((r) => r.scenario);
+    .filter((r) => r.scenario && (!single || r.scenario === single));
   if (
-    lines.length !== 4 ||
-    !scenarioCases.every(
+    lines.length !== expected.length ||
+    !expected.every(
       (s) => lines.filter((r) => r.scenario === s.name).length === 1,
     )
   )
     throw new Error(
-      "The receipt set must contain all four distinct scenarios.",
+      "The receipt set is missing a required scenario or contains duplicates.",
     );
   for (const row of lines as Receipt[]) {
     if (row.network !== "cardano-preprod")

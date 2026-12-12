@@ -12,7 +12,7 @@ sh off-chain/scripts/build-hosted.sh
 node scripts/business-economics.mjs
 ```
 
-The four-scenario local proof below comes from the strict ephemeral devnet suite. The public hosted receipt page checks the confirmed full-repayment settlement. It does not provide four public redemption receipts. [Hosted settlement verifier](https://invoice-flow-odunayo.vercel.app/verify-receipts)
+The four-scenario local proof below comes from the strict ephemeral devnet suite. The hosted receipt page checks the published full-repayment settlement. The CLI verifies all four public lifecycle receipts through first lender redemption. [Hosted settlement verifier](https://invoice-flow-odunayo.vercel.app/verify-receipts)
 
 The four rows below came from the same private Yaci run (network magic 42). Each close was queried again to check its antecedent input, pool balances, marked invoice, payout tags and lender redemption. Raw TEST_USD units are used throughout. The lender column is the amount credited to lender cash at settlement. The last column identifies a private-ledger transaction.
 
@@ -102,15 +102,31 @@ At funding, each supplier receives 720,000 TEST_USD units after an 80,000-unit h
 
 Setup transactions from the first deployment attempt were located independently through Demeter and Koios. These transactions establish setup progress. Settlement requires a separate confirmed close for each scenario.
 
-The full-repayment scenario reached a confirmed close. The public funding and close datums show a lender cash increase of 800,140, supplier payout of 271,825, protocol fee of 8,035, and reserve remaining of 20,000 TEST_USD. The replay stopped before lender redemption and did not produce a complete scenario manifest. A later run confirmed both lender deposits, then the submission backend rejected arbiter freeze with `BadInputsUTxO` and `ValueNotConservedUTxO` after its inputs were visible to the address index. The later run produced no complete scenario receipts.
+All four scenarios completed on **Cardano Preprod (network magic 1)**. The receipt verifier checks the acceptance-to-funding input, buyer payments, exact settlement balances and the first lender redemption from chain data. [Four verified receipts](evidence/preprod/receipts.jsonl)
 
-| Scenario | Acceptance | Funding | Repayment | Settlement |
-| --- | --- | --- | --- | --- |
-| Full repayment | [accept-full](https://preprod.cardanoscan.io/transaction/7b3ed22b47120a28eaa92eb26a424acc10493bf1e48ba22a64a68f970858f7ce) | [fund-full](https://preprod.cardanoscan.io/transaction/70096787f0c2cc0526d7ca8012e154d6d2bfcf8ffaefe83bef91a43dbfecc253) | [pay-full](https://preprod.cardanoscan.io/transaction/f68e528084ee3f39023e89fc6836ad662a51af2cd8dc101649a2e7295b80be21) | [close-full](https://preprod.cardanoscan.io/transaction/51850d03128ba062037df8536939e2aa010a0732d8e78f6d690edca655ec262e) |
+The initial full run stopped after close. The first lender’s redemption was later recovered from the original pool. A separate earlier run stopped at arbiter freeze with `BadInputsUTxO` and `ValueNotConservedUTxO`.
 
-| Full-repayment deployment | Script address | Policy ID |
+| Preprod scenario | Acceptance | Funding | Repayment | Settlement | First lender redemption |
+| --- | --- | --- | --- | --- | --- |
+| Full repayment | [Accept](https://preprod.cardanoscan.io/transaction/7b3ed22b47120a28eaa92eb26a424acc10493bf1e48ba22a64a68f970858f7ce) | [Fund](https://preprod.cardanoscan.io/transaction/70096787f0c2cc0526d7ca8012e154d6d2bfcf8ffaefe83bef91a43dbfecc253) | [Repay](https://preprod.cardanoscan.io/transaction/f68e528084ee3f39023e89fc6836ad662a51af2cd8dc101649a2e7295b80be21) | [Settle](https://preprod.cardanoscan.io/transaction/51850d03128ba062037df8536939e2aa010a0732d8e78f6d690edca655ec262e) | [Redeem](https://preprod.cardanoscan.io/transaction/5167732e66f166b29f9963554ff7190a17875f5e8f963986b10ff96be7a1576f) |
+| Partial repayment | [Accept](https://preprod.cardanoscan.io/transaction/c010de2c165598b2e82c857316b9c7b76a978303fc53500ffc44242b49286d60) | [Fund](https://preprod.cardanoscan.io/transaction/2d6a8fdadac5d66017b0523fc7e3cf0f5328cd05fcf1d07249736211af007098) | [Repay](https://preprod.cardanoscan.io/transaction/1a1a780d8cf1c73572489571e9b4583acc7adb4318ca621cb615c3984ce0755e) | [Settle](https://preprod.cardanoscan.io/transaction/01e650e4ef73c76c9e5f0e36a7c3486fd74a949543f95e3795bbc7097159a6e4) | [Redeem](https://preprod.cardanoscan.io/transaction/7c42e566a00c808579ece404c36431a2de6c9c7ce48d8484250988c417fd98fa) |
+| Buyer default | [Accept](https://preprod.cardanoscan.io/transaction/966494a77d60691996337e8f896d1182b54af583ee76d06e7b6f41eab61cb6c5) | [Fund](https://preprod.cardanoscan.io/transaction/dda4ec62c8091e5cfc423a087c64bb9c2d9eca3f00ba5e38472e9d0cc3923130) | No payment | [Settle](https://preprod.cardanoscan.io/transaction/3a674eddd807b10de0ae551c53cb5440800df8e97c3c9a37f5a541aedc6e88f4) | [Redeem](https://preprod.cardanoscan.io/transaction/9d17ec8ad8c452d943fd42cd72e553302c359df317231fb8e336dba9155e9be9) |
+| Single lender | [Accept](https://preprod.cardanoscan.io/transaction/c7cd3022ccb3a58bc5a4bc4ed2d74822b491aa30803b38d1ac1137f8a76bc5fe) | [Fund](https://preprod.cardanoscan.io/transaction/e88ef9187811f7cd2b44fe559d02c38c3891bdeb7a47b4739c29169a0878e21e) | [Repay](https://preprod.cardanoscan.io/transaction/6d61411ca6c98320dd0925b9fb0438b1bc6b612fba31ad83238da75302b89258) | [Settle](https://preprod.cardanoscan.io/transaction/0c34e9ea8ee0495daabc8ac33113759879d62cea1337e6972f1400e9ecb8c049) | [Redeem](https://preprod.cardanoscan.io/transaction/052461250532392c9aa780d41ca80408c7a4ed8a8d77a5ac6c85efda4ae403af) |
+
+| Preprod script | Address | Policy ID |
 | --- | --- | --- |
-| Credit pool | `addr_test1wz54xqkzcjdeugw6c6gtg80rr0jjm7lwhjs9kuj0l7q629gps5fu5` | `a95302c2c49b9e21dac690b41de31be52dfbeebca05b724fff81a515` |
+| Invoice registry | `addr_test1wzkpstu7x6q05u6z8apjwnfwdv9k8qk5ur49xu6h4ufnnrqjrzydu` | `ac182f9e3680fa73423f43274d2e6b0b6382d4e0ea537357af13398c` |
+| Full repayment pool | `addr_test1wz54xqkzcjdeugw6c6gtg80rr0jjm7lwhjs9kuj0l7q629gps5fu5` | `a95302c2c49b9e21dac690b41de31be52dfbeebca05b724fff81a515` |
+| Partial repayment pool | `addr_test1wzwx2jx2a4a4umkn4mxptlf9yf4ee8wwdevn0cwzhhg6taq5nyda9` | `9c6548caed7b5e6ed3aecc15fd25226b9c9dce6e5937e1c2bdd1a5f4` |
+| Buyer default pool | `addr_test1wrtpsgdk3kz3g4p2p377jm23979njs833gh0548jk95p5zsy73nrf` | `d61821b68d8514542a0c7de96d512f8b3940f18a2efa54f2b1681a0a` |
+| Single lender pool | `addr_test1wrg25s25kf3pnlxrhj00vpf8ha3q5sj0pyxg9zer6suhaqg3fp69c` | `d0aa4154b26219fcc3bc9ef60527bf620a424f090c828b23d4397e81` |
+
+| Preprod scenario | Lender credit | Supplier payout | Protocol fee | Reserve left |
+| --- | ---: | ---: | ---: | ---: |
+| Full repayment | 800140 | 271825 | 8035 | 20000 |
+| Partial repayment | 800140 | 0 | 0 | 14860 |
+| Buyer default | 100000 | 0 | 0 | 0 |
+| Single lender | 800140 | 271825 | 8035 | 20000 |
 
 The following setup transactions came from an earlier Preprod attempt and were independently located through Demeter and Koios.
 
@@ -124,8 +140,14 @@ The following setup transactions came from an earlier Preprod attempt and were i
 
 Public provider setup and operator replay steps are in [PREPROD_STATUS.md](PREPROD_STATUS.md).
 
+The new three-scenario run confirmed the registry and credit Settings mint, then stopped before proposing the cap with the sanitized evaluator label `evaluate`. A fresh read-only proposal build succeeded. Reuse then stopped before first pool construction because the copied book Settings policy had 58 hexadecimal characters. Reading the 56-character policy prefix from the confirmed Settings asset corrected the configuration. The retry used the already-applied cap and created fresh pools. [Earlier cap application](https://preprod.cardanoscan.io/transaction/415300b67423bb63e0e88915554f9ba2cdd7ea189efdf41400c5edc558c99174)
+
 ## Clean-checkout result
 
 At core commit `de49f10`, `just verify` exited 0. The full ledger run passed 12 tests across five files in 575.38 seconds. The four-scenario case took 181.227 seconds. A separate 500-sample run passed 49 Aiken tests, including three properties, with zero warnings. Chrome exercised all four frontend role selectors on loopback. In that earlier run Demeter’s configured port answered the authenticated genesis check with network magic 2 (Preview). Preprod requires magic 1. The deployment guard stopped before signing.
 
 The updated replay code passed the strict clean-checkout local gate with 12 off-chain tests in 576.40 seconds. A public setup-only file was correctly rejected by the four-scenario receipt verifier.
+
+The first single-lender attempt stopped before pool creation with `Need a separate test ADA seed UTxO above 6 ADA`. The retry prepares distinct ADA-only seed and collateral outputs from the buyer’s existing test funds when fewer than two suitable outputs are available.
+
+The split and pool initialization confirmed. The reserve submission then returned `REJECTED` with `InsufficientCollateral`, `NoCollateralInputs` and `BadInputsUTxO`. The retry rederived the pool from its public initialization inputs and marker, required the original output to remain untouched, and rebuilt the reserve transaction against the current wallet and ledger state. [Pool initialization](https://preprod.cardanoscan.io/transaction/7e1a539c74629701b8d6848cbdbf6acd3ef6000ae97704dde9f284bc3dd2144c)

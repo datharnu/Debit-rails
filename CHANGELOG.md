@@ -12,3 +12,5 @@
 - Added paired deposit tests for the 32-lender limit. Aiken passed 48 unit tests and three 500-sample properties (1,548 checks, zero warnings).
 
 - Added a submission gate, reproducible unit economics, a hosted demo script, and the final form draft. The gate requires a complete public receipt set.
+
+- Completed four Preprod receipts through first lender redemption and added public transaction and policy tables.

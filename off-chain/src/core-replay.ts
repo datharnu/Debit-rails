@@ -12,7 +12,7 @@ import type { BuiltTx, ConStr, NetworkInput, TxWallet } from "@meshsdk/core";
 import type { ChainProvider } from "./node.js";
 import { waitForTx, waitUntil } from "./node.js";
 import { chainTime, launchSettings, settingsRefFor } from "./settings.js";
-import { InvoiceBook, invoiceMarker } from "./invoice.js";
+import { InvoiceBook, invoiceMarker, type InvoiceDeployment } from "./invoice.js";
 import {
   authorityScript,
   LiquidityVault,
@@ -25,6 +25,12 @@ import { scenarioCases } from "./cases.js";
 
 export type Actor = { wallet: TxWallet; address: string; key: string };
 type Actors = { buyer: Actor; supplier: Actor; lender: Actor };
+export type ReplayDeployment = {
+  book: InvoiceDeployment;
+  currency: string;
+  credit: InvoiceDeployment["settings"];
+};
+
 export async function runCore(
   provider: ChainProvider,
   network: NetworkInput,
@@ -32,6 +38,9 @@ export async function runCore(
   publicNet: boolean,
   record: (value: object) => void,
   registered = false,
+  selected = scenarioCases.map(scenario => scenario.name),
+  existing?: ReplayDeployment,
+  resumePoolTx?: string,
 ) {
   const { buyer, supplier, lender } = actors;
   if (new Set([buyer.key, supplier.key, lender.key]).size !== 3)
@@ -65,127 +74,156 @@ export async function runCore(
     return tx.txHash;
   }
   async function seed() {
-    const utxos = await provider.fetchAddressUTxOs(buyer.address);
-    const clean = utxos.find(
-      (u) =>
-        u.output.amount.every((a) => a.unit === "lovelace") &&
+    const cleanOutputs = async () =>
+      (await provider.fetchAddressUTxOs(buyer.address)).filter(u =>
+        u.output.amount.length === 1 &&
+        u.output.amount[0].unit === "lovelace" &&
         BigInt(u.output.amount[0].quantity) > 6_000_000n,
-    );
-    if (!clean)
-      throw new Error("Need a separate test ADA seed UTxO above 6 ADA.");
-    return clean;
+      );
+    let clean = await cleanOutputs();
+    if (publicNet && clean.length < 2) {
+      await confirm("prepare-seed-and-collateral", await builder.build(
+        Array.from({ length: 4 }, () =>
+          output({ address: buyer.address, value: { lovelace: 12_000_000n } }),
+        ),
+        { payer: buyer.wallet },
+      ));
+      clean = await cleanOutputs();
+    }
+    if (!clean.length) throw new Error("Need a separate test ADA seed UTxO above 6 ADA");
+    return clean[0];
   }
   const auth = authorityScript(buyer.key);
   const arbiter = resolveScriptHash(auth.code, auth.version);
-  const prepared = await builder.build(
-    [
-      ...(registered ? [] : [registration(buyer.key)]),
-      ...Array.from({ length: 12 }, () =>
-        output({ address: buyer.address, value: { lovelace: 12_000_000n } }),
-      ),
-    ],
-    { payer: buyer.wallet },
-  );
-  await confirm("register-arbiter-and-prepare-seeds", prepared);
-  const money = await mintTestUsd(
-    buyer.wallet,
-    provider,
-    network,
-    await seed(),
-    buyer.address,
-  );
-  await confirm("mint-test-usd", money.tx);
-  await confirm(
-    "provide-fixture-balances",
-    await builder.build(
+  async function prepare() {
+    const prepared = await builder.build(
       [
-        output({
-          address: lender.address,
-          value: { lovelace: 20_000_000n, [money.unit]: 5_000_000n },
-        }),
-        output({ address: lender.address, value: { lovelace: 12_000_000n } }),
-        output({ address: supplier.address, value: { lovelace: 45_000_000n } }),
-        output({ address: supplier.address, value: { lovelace: 12_000_000n } }),
+        ...(registered ? [] : [registration(buyer.key)]),
+        ...Array.from({ length: 12 }, () =>
+          output({ address: buyer.address, value: { lovelace: 12_000_000n } }),
+        ),
       ],
       { payer: buyer.wallet },
-    ),
-  );
-  const settings = await launchSettings({
-    provider,
-    network,
-    wallet: buyer.wallet,
-    applyDelay: 60000,
-  });
-  await confirm("book-settings", settings.built);
-  const bookSeed = await seed();
-  const book = new InvoiceBook(
-    {
-      seed: bookSeed.input,
-      administrator: buyer.key,
-      buyer: buyer.key,
-      settings: settingsRefFor(settings.deployment, 0),
-    },
-    provider,
-    network,
-  );
-  await confirm(
-    "invoice-registry",
-    await book.initialize(buyer.wallet, bookSeed),
-  );
-  const config = {
-    buyer: buyer.key,
-    paused: false,
-    advanceBps: 8000n,
-    exposureCap: 800000n,
-    recourseBps: 1000n,
-    originationBps: 100n,
-    spreadShareBps: 2000n,
-    base: 200n,
-    slope1: 600n,
-    slope2: 1500n,
-    optimal: 8000n,
-  };
-  const creditSettings = await launchSettings({
-    provider,
-    network,
-    wallet: buyer.wallet,
-    applyDelay: publicNet ? 60000 : 5000,
-    initialValue: pricingData({ ...config, exposureCap: 900000n }),
-  });
-  await confirm("credit-settings", creditSettings.built);
-  const manage = () =>
-    manageCreditSettings(
+    );
+    await confirm("register-arbiter-and-prepare-seeds", prepared);
+    const money = await mintTestUsd(
+      buyer.wallet,
       provider,
       network,
-      buyer.wallet,
-      creditSettings.deployment,
+      await seed(),
+      buyer.address,
     );
-  const proposal = await (
-    await manage()
-  ).propose(config, publicNet ? 120000 : 15000);
-  await confirm("propose-exposure-cap", proposal.tx);
-  await waitUntil(provider, proposal.after + 1000);
-  await confirm("apply-exposure-cap", await (await manage()).apply());
-  for (const scenario of scenarioCases) {
-    const poolSeed = await seed();
-    const pool = new LiquidityVault(
+    await confirm("mint-test-usd", money.tx);
+    await confirm(
+      "provide-fixture-balances",
+      await builder.build(
+        [
+          output({
+            address: lender.address,
+            value: { lovelace: 20_000_000n, [money.unit]: 5_000_000n },
+          }),
+          output({ address: lender.address, value: { lovelace: 12_000_000n } }),
+          output({ address: supplier.address, value: { lovelace: 45_000_000n } }),
+          output({ address: supplier.address, value: { lovelace: 12_000_000n } }),
+        ],
+        { payer: buyer.wallet },
+      ),
+    );
+    const settings = await launchSettings({
+      provider,
+      network,
+      wallet: buyer.wallet,
+      applyDelay: 60000,
+    });
+    await confirm("book-settings", settings.built);
+    const bookSeed = await seed();
+    const book = new InvoiceBook(
       {
-        seed: poolSeed.input,
+        seed: bookSeed.input,
         administrator: buyer.key,
-        currencyPolicy: money.policy,
-        currencyName: money.name,
-        settings: settingsRefFor(creditSettings.deployment, 0),
-        book: book.policy,
-        arbiter,
-        treasury: buyer.key,
+        buyer: buyer.key,
+        settings: settingsRefFor(settings.deployment, 0),
       },
       provider,
       network,
     );
     await confirm(
-      "open-" + scenario.name,
-      await pool.initialize(buyer.wallet, poolSeed),
+      "invoice-registry",
+      await book.initialize(buyer.wallet, bookSeed),
     );
+    const config = {
+      buyer: buyer.key,
+      paused: false,
+      advanceBps: 8000n,
+      exposureCap: 800000n,
+      recourseBps: 1000n,
+      originationBps: 100n,
+      spreadShareBps: 2000n,
+      base: 200n,
+      slope1: 600n,
+      slope2: 1500n,
+      optimal: 8000n,
+    };
+    const creditSettings = await launchSettings({
+      provider,
+      network,
+      wallet: buyer.wallet,
+      applyDelay: publicNet ? 60000 : 5000,
+      initialValue: pricingData({ ...config, exposureCap: 900000n }),
+    });
+    await confirm("credit-settings", creditSettings.built);
+    const manage = () =>
+      manageCreditSettings(
+        provider,
+        network,
+        buyer.wallet,
+        creditSettings.deployment,
+      );
+    const proposal = await (
+      await manage()
+    ).propose(config, publicNet ? 120000 : 15000);
+    await confirm("propose-exposure-cap", proposal.tx);
+    await waitUntil(provider, proposal.after + 1000);
+    await confirm("apply-exposure-cap", await (await manage()).apply());
+    return { book: book.deployment, currency: money.unit, credit: settingsRefFor(creditSettings.deployment, 0) };
+  }
+  if (publicNet && existing) console.log("Reusing confirmed Preprod Settings");
+  const deployment = existing ?? await prepare();
+  const book = new InvoiceBook(deployment.book, provider, network);
+  const money = { unit: deployment.currency, policy: deployment.currency.slice(0, 56), name: deployment.currency.slice(56) };
+  for (const scenario of scenarioCases.filter(item => selected.includes(item.name))) {
+    if (publicNet) console.log("Building Preprod scenario " + scenario.name);
+    const poolFor = (poolSeed: { txHash: string; outputIndex: number }) =>
+      new LiquidityVault({
+        seed: poolSeed,
+        administrator: buyer.key,
+        currencyPolicy: money.policy,
+        currencyName: money.name,
+        settings: deployment.credit,
+        book: book.policy,
+        arbiter,
+        treasury: buyer.key,
+      }, provider, network);
+    let pool: LiquidityVault;
+    if (resumePoolTx) {
+      const indexed = await provider.get("txs/" + resumePoolTx + "/utxos");
+      const candidates = (indexed.inputs as { tx_hash: string; output_index: number; reference?: boolean; collateral?: boolean }[])
+        .filter(input => !input.reference && !input.collateral);
+      const outputs = await provider.fetchUTxOs(resumePoolTx);
+      const match = candidates.map(input => poolFor({ txHash: input.tx_hash, outputIndex: input.output_index }))
+        .find(candidate => outputs.some(out => out.output.address === candidate.address &&
+          out.output.amount.some(asset => asset.unit === candidate.policy + "504f4f4c" && asset.quantity === "1")));
+      if (!match) throw new Error("No authenticated pool matches the resume transaction.");
+      const current = await match.read();
+      if (current.utxo.input.txHash !== resumePoolTx || current.state.positions.length ||
+          current.state.reserve !== 0n || current.state.loan)
+        throw new Error("Only an untouched initialized pool can resume.");
+      pool = match;
+    } else {
+      const poolSeed = await seed();
+      pool = poolFor(poolSeed.input);
+      await confirm("open-" + scenario.name, await pool.initialize(buyer.wallet, poolSeed));
+    }
     await confirm(
       "reserve-" + scenario.name,
       await pool.reserve(buyer.wallet, 20000n),
@@ -217,7 +255,7 @@ export async function runCore(
       supplier: supplier.key,
       financier: pool.policy,
       payableDigest: createHash("sha256")
-        .update(book.policy + scenario.name)
+        .update((existing ? pool.policy : book.policy) + scenario.name)
         .digest("hex"),
       face: 1_000_000n,
       advance: 800_000n,

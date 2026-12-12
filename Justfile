@@ -62,8 +62,8 @@ preprod-replay: build-on-chain
     @just -f off-chain/Justfile preprod-replay
 
 # Read confirmed Preprod outputs using only a provider key.
-verify-receipts file:
-    cd off-chain && npx --no-install tsx src/public-receipts.ts "{{absolute_path(file)}}"
+verify-receipts file scenario="":
+    cd off-chain && npx --no-install tsx src/public-receipts.ts "{{absolute_path(file)}}" "{{scenario}}"
 
 verify:
     just build

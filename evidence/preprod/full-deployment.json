@@ -1,0 +1,21 @@
+{
+  "book": {
+    "seed": {
+      "txHash": "ac21bff02b50bae7b51cad11af3e440e5ec6f9930357019822f18a5dce86d415",
+      "outputIndex": 9
+    },
+    "administrator": "9c832b0d8ec17c7907a3c9b1773c3bfa191239c33f57aa9d152336c9",
+    "buyer": "9c832b0d8ec17c7907a3c9b1773c3bfa191239c33f57aa9d152336c9",
+    "settings": {
+      "policyId": "3fef57d976863560c271785cfc92426769da5275fc3d3be3ce3d9fa2",
+      "tokenName": "73657474696e6773",
+      "address": "addr_test1wql7747ew6rr2cxzw9u9elyjgfnknkjjwh7r6wlrec7elgsn939zj"
+    }
+  },
+  "currency": "078a34e969ac64d174df98fc1980487d121cabd391a02890e37c68d2544553545f555344",
+  "credit": {
+    "policyId": "a035b14f6df9d2ad43ed86257eb086d1aa8c2625acf803e926f5a53d",
+    "tokenName": "73657474696e6773",
+    "address": "addr_test1wzsrtv20dhua9t2rakrz2l4ssmg64rpxykk0sqlfym6620g8p0je8"
+  }
+}

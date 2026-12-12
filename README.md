@@ -129,6 +129,6 @@ A dispute window, adjudication, tranches, and a yield view are also roadmap. [Sc
 2. Select **Create test wallet** to generate a browser session wallet. This takes no browser extension.
 3. Open **Verify the published settlement** and select **Verify published scenario**. Compare the four values to the full-repayment row above.
 
-For a live wallet run, select **Request test ADA** and wait for funding to confirm. Then select **Set up three demo roles** and follow the order shown in the app. Multiple Preprod confirmations make this flow longer than the three-minute walkthrough. [Faucet configuration and browser test](HOSTING.md)
+For a live wallet run, select **Try the live demo** and follow the next action in the progress panel. The demo creates a wallet, requests test ADA, prepares the three roles, and guides you through lender redemption. Multiple Preprod confirmations make this flow longer than the three-minute walkthrough. [Faucet configuration and browser test](HOSTING.md)
 
 The full submission gate is `just done-check`. It requires four published Preprod receipts, including redemption, along with the strict local checks. [Acceptance commands](JUDGES.md)

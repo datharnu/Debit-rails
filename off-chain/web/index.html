@@ -1,62 +1,124 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="theme-color" content="#f5f5ef">
-    <title>InvoiceFlow · Debit Rails</title>
-  </head>
-  <body>
-    <header class="top">
-      <div class="brand"><span class="brand-icon" aria-hidden="true">↳</span> InvoiceFlow</div>
-      <div class="top-actions">
-        <span class="network">Cardano Preprod</span>
-        <select id="wallet" aria-label="Select a Cardano wallet"></select>
-        <button id="burner" type="button">Create test wallet</button>
-        <button id="start-demo" type="button" disabled>Set up three demo roles</button>
-        <button id="faucet" type="button" disabled>Request test ADA</button>
-        <button id="connect">Connect wallet</button>
-      </div>
-    </header>
-    <main>
-      <section class="intro">
-        <h1>Invoice financing</h1>
-        <p>Track accepted payables and verify who funded them.</p>
-        <p id="deployment-status" class="notice" role="status"></p>
-      </section>
-      <nav aria-label="Verification"><a href="/status">Network status</a> · <a href="/verify-receipts">Verify receipts</a></nav>
-      <section id="verification" hidden><h2 id="verification-title"></h2><button id="verify">Check Preprod</button><pre id="verification-result" aria-live="polite"></pre></section>
-      <nav aria-label="Roles">
-        <button data-role="Supplier" aria-pressed="true">Supplier</button>
-        <button data-role="Buyer" aria-pressed="false">Buyer</button>
-        <button data-role="Lender" aria-pressed="false">Lender / Pool</button>
-        <button data-role="Admin" aria-pressed="false">Admin</button>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f6f3eb">
+  <title>InvoiceFlow · Cardano invoice financing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="brand" href="/"><span class="brand-icon" aria-hidden="true">↳</span> InvoiceFlow</a>
+      <nav aria-label="Main navigation">
+        <a href="/#how-it-works">How it works</a><a href="/verify-receipts">Verify receipts</a><a href="/status">Status</a>
       </nav>
-      <section class="workbench">
-        <article>
-          <h2 id="role-title">Find an invoice</h2>
-          <p id="role-description">Look up the current state by its invoice marker.</p>
-          <form id="lookup">
-            <label for="marker">Invoice marker</label>
-            <div class="field-row">
-              <input id="marker" name="marker" pattern="[0-9a-fA-F]{64}" minlength="64" maxlength="64" required placeholder="64 hexadecimal characters">
-              <button type="submit">Verify</button>
-            </div>
-          </form>
-          <form id="terms" hidden>
-            <label>Signed payable terms (JSON)<textarea name="terms" rows="8" required spellcheck="false" placeholder="{ &quot;buyer&quot;: &quot;…&quot;, &quot;supplier&quot;: &quot;…&quot;, &quot;financier&quot;: &quot;…&quot;, &quot;payableDigest&quot;: &quot;…&quot;, &quot;face&quot;: &quot;10000000&quot;, &quot;advance&quot;: &quot;8000000&quot;, &quot;dueAt&quot;: 0 }"></textarea></label>
-            <label id="supplier-input" hidden>Supplier payment address<input name="supplierAddress" placeholder="addr_test1…"></label>
-            <button id="submit-terms" type="submit">Review transaction</button>
-          </form>
-          <h2>Credit pool</h2><button type="button" id="read-pool">Refresh pool</button><p id="pool-state" role="status"></p>
-          <form id="pool-form"><label>Action<select id="pool-action"></select></label><label id="pool-units">Amount in raw TEST_USD units or shares<input id="amount" type="text" pattern="[0-9]+"></label><label id="credit-terms">Accepted terms for a draw (JSON)<textarea id="draw-terms" rows="4"></textarea></label><button id="pool-submit">Review pool transaction</button></form>
-          <p id="status" role="status"></p>
-        </article>
-        <aside>
-          <h2>Settlement order</h2>
-          <p>Buyer repayments go into escrow. Once the face amount is paid, anyone can settle. A short payment settles after maturity.</p><ol><li>Credit lenders with principal and their financing income.</li><li>Collect the fee up to the remaining repayment.</li><li>Return the residual and unused recourse to the supplier.</li></ol><p>A shortfall uses supplier recourse first, then reserve cash. Lenders absorb any remainder through their pool shares.</p></aside>
+      <div class="header-actions"><button class="button secondary" id="connect" type="button">Connect wallet</button><a class="button launch" href="/#demo">Open live demo</a></div>
+    </div>
+  </header>
+  <main id="content" class="shell">
+    <div id="homepage">
+      <section class="hero" aria-labelledby="hero-title">
+        <div>
+          <p class="label"><span class="signal"></span> CARDANO PREPROD · TESTNET DEMO</p>
+          <h1 id="hero-title">Turn approved invoices into working capital.</h1>
+          <p class="lede">Suppliers get an advance on a buyer-approved invoice. Lenders fund the pool, and Cardano records who gets paid when the invoice settles.</p>
+          <div class="actions"><a class="button" href="#demo">Try the live demo <span aria-hidden="true">↗</span></a><a class="button secondary" href="/verify-receipts">Verify a settlement</a></div>
+          <p class="note">The live demo creates test wallets in your browser. No extension required.</p>
+        </div>
+        <figure class="folio" aria-labelledby="receipt-title">
+          <header class="folio-head">
+            <div><p class="label">PREPROD · FULL REPAYMENT</p><h2 id="receipt-title">Settlement record</h2></div>
+            <span class="stamp">Settled</span>
+          </header>
+          <div class="folio-total"><span>Buyer repaid</span><strong>1,000,000</strong><span class="label">TEST_USD</span></div>
+          <dl class="ledger">
+            <div><dt>Lender credited</dt><dd>800,140</dd></div>
+            <div><dt>Supplier at settlement</dt><dd>271,825</dd></div>
+            <div><dt>Protocol fee</dt><dd>8,035</dd></div>
+            <div><dt>Reserve remaining</dt><dd>20,000</dd></div>
+          </dl>
+          <footer class="folio-foot"><span>Raw test-token units</span><a href="https://preprod.cexplorer.io/tx/51850d03128ba062037df8536939e2aa010a0732d8e78f6d690edca655ec262e">View transaction ↗</a></footer>
+        </figure>
       </section>
-    </main>
-    <script type="module" src="./main.ts"></script>
-  </body>
+      <section class="how" id="how-it-works" aria-labelledby="how-title">
+        <h2 id="how-title">How it works</h2>
+        <ol class="explain">
+          <li><h3>Buyer approves</h3><p>The buyer signs the payable terms. A unique invoice marker ties the approval to one advance.</p></li>
+          <li><h3>Lenders fund</h3><p>The pool quotes a rate based on available cash. The supplier receives the advance less a holdback.</p></li>
+          <li><h3>Payment settles</h3><p>Buyer repayments go into escrow. The contract pays lenders, fees and the supplier in order.</p></li>
+        </ol>
+      </section>
+      <section id="demo" class="demo" aria-labelledby="demo-title">
+        <div class="section-heading"><div><p class="label">EXTENSION-FREE · PREPROD</p><h2 id="demo-title">Run an invoice</h2></div><p>Use one button at a time. Keep this tab open while Preprod confirms each step.</p></div>
+        <div class="demo-grid">
+          <ol id="demo-steps" class="progress" aria-label="Demo progress"></ol>
+          <article id="demo-card" class="action-sheet" aria-labelledby="next-title">
+            <p class="label" id="next-label">STEP 1 OF 9</p>
+            <h3 id="next-title">Create a test wallet</h3>
+            <p id="next-detail">Your browser creates a disposable Cardano wallet for this session.</p>
+            <button id="next-action" type="button">Create test wallet</button>
+            <div class="live-status" id="activity" role="status" aria-live="polite" aria-atomic="true">
+              <span id="activity-indicator" hidden aria-hidden="true"></span>
+              <span id="status">Ready to start.</span>
+            </div>
+            <a id="activity-link" target="_blank" rel="noopener noreferrer" hidden>Open latest transaction ↗</a>
+          </article>
+        </div>
+        <details id="advanced">
+          <summary>Advanced wallet and contract controls</summary>
+          <p id="deployment-status" class="notice"></p>
+          <nav class="roles" aria-label="Roles">
+            <button data-role="Supplier" aria-pressed="true">Supplier</button>
+            <button data-role="Buyer" aria-pressed="false">Buyer</button>
+            <button data-role="Lender" aria-pressed="false">Lender / Pool</button>
+            <button data-role="Admin" aria-pressed="false">Admin</button>
+          </nav>
+          <section class="workbench">
+            <article>
+              <h3 id="role-title">Find an invoice</h3>
+              <p id="role-description">Look up the current state by its invoice marker.</p>
+              <form id="lookup">
+                <label for="marker">Invoice marker</label>
+                <div class="field-row"><input id="marker" name="marker" pattern="[0-9a-fA-F]{64}" minlength="64" maxlength="64" required placeholder="64 hexadecimal characters"><button type="submit">Verify</button></div>
+              </form>
+              <form id="terms" hidden>
+                <label>Payable terms (JSON)<textarea name="terms" rows="6" required spellcheck="false"></textarea></label>
+                <label id="supplier-input" hidden>Supplier payment address<input name="supplierAddress" placeholder="addr_test1…"></label>
+                <button id="submit-terms" type="submit">Sign buyer acceptance</button>
+              </form>
+              <h3>Credit pool</h3><button type="button" id="read-pool" class="secondary">Refresh pool</button><p id="pool-state" role="status"></p>
+              <form id="pool-form"><label>Action<select id="pool-action"></select></label><label id="pool-units">Amount in raw TEST_USD units or shares<input id="amount" type="text" pattern="[0-9]+"></label><label id="credit-terms">Accepted terms for a draw (JSON)<textarea id="draw-terms" rows="4"></textarea></label><button id="pool-submit">Review pool transaction</button></form>
+              <p id="manual-status" role="status"></p>
+            </article>
+            <aside>
+              <h3>Settlement order</h3>
+              <p>Full repayment allows immediate settlement. Short payments can settle after maturity.</p>
+              <ol><li>Credit lender principal and income.</li><li>Collect the fee from remaining repayment.</li><li>Return residual cash and unused holdback to the supplier.</li></ol>
+              <p>A shortfall uses supplier holdback, then reserve cash. Lenders absorb any remainder.</p>
+            </aside>
+          </section>
+        </details>
+      </section>
+    </div>
+    <section id="verification" class="verify" hidden aria-labelledby="verification-title">
+      <a href="/">← Back to InvoiceFlow</a>
+      <p class="label">CARDANO PREPROD</p><h1 id="verification-title"></h1>
+      <p id="verification-intro"></p><button id="verify">Check Preprod</button>
+      <div id="verification-result" class="verification-result" aria-live="polite"></div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="shell"><span>InvoiceFlow · Cardano Preprod</span><span>Unaudited prototype · Test assets only</span></div></footer>
+  <dialog id="wallet-dialog" aria-labelledby="wallet-title">
+    <div class="dialog-head"><h2 id="wallet-title">Connect a wallet</h2><form method="dialog"><button class="secondary" aria-label="Close wallet dialog">Close</button></form></div>
+    <p id="wallet-help" role="status">Choose your Cardano browser extension. Switch it to Preprod before connecting.</p>
+    <div id="extension-options"><label for="wallet">Wallet extension</label><select id="wallet"></select><button id="confirm-wallet" type="button">Connect selected wallet</button></div>
+    <button id="wallet-burner" class="secondary" type="button">Use the extension-free demo</button>
+  </dialog>
+  <script type="module" src="./main.ts"></script>
+</body>
 </html>

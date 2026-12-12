@@ -22,9 +22,9 @@ export async function fund(request) {
   if (request.method !== "POST") return error("Use the test wallet funding button.", 405);
   if (env.FAUCET_ENABLED !== "true") return error("Test ADA funding is currently disabled.", 503);
   const ip = request.headers.get("x-vercel-forwarded-for");
-  const redis = env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN
-    ? { url: env.UPSTASH_REDIS_REST_URL, token: env.UPSTASH_REDIS_REST_TOKEN }
-    : { url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN };
+  const redis = env.KV_REST_API_URL && env.KV_REST_API_TOKEN
+    ? { url: env.KV_REST_API_URL.trim(), token: env.KV_REST_API_TOKEN.trim() }
+    : { url: env.UPSTASH_REDIS_REST_URL?.trim(), token: env.UPSTASH_REDIS_REST_TOKEN?.trim() };
   if (!ip || !env.FAUCET_MNEMONIC || !redis.url || !redis.token)
     return error("Test ADA funding is unavailable.", 503);
   let address;
@@ -44,7 +44,10 @@ export async function fund(request) {
     const day = new Date().toISOString().slice(0, 10);
     const prefix = "invoiceflow:preprod:faucet:";
     step = "rate-limit-store";
-    const response = await fetch(redis.url, {
+    const redisEndpoint = new URL(redis.url);
+    if (redisEndpoint.protocol !== "https:" || redisEndpoint.username || redisEndpoint.password)
+      return error("The faucet needs an HTTPS Redis REST endpoint.", 503);
+    const response = await fetch(redisEndpoint, {
       method: "POST", headers: { authorization: "Bearer " + redis.token, "content-type": "application/json" },
       body: JSON.stringify(["EVAL", reserve, "4", prefix + day + ":address:" + digest(address),
         prefix + day + ":ip:" + digest(ip), prefix + day + ":total", prefix + "lock", "1", "3", "25"]),
@@ -57,7 +60,10 @@ export async function fund(request) {
     const { result } = await response.json();
     if (result === -1) return error("The faucet is processing a request. Try again in two minutes.", 429);
     if (result === 0) return error("Today’s faucet limit has been reached. Try again after midnight UTC.", 429);
-    if (result !== 1) throw new Error("Rate limits unavailable");
+    if (result !== 1) {
+      console.error("Faucet Redis returned no reservation");
+      return error("The faucet could not reserve an allowance in Redis.", 503);
+    }
     step = "wallet";
     // The production chain function authenticates to Demeter via headers.
     const production = env.VERCEL_PROJECT_PRODUCTION_URL ?? "invoice-flow-odunayo.vercel.app";

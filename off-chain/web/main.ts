@@ -170,10 +170,10 @@ async function requirePreprod() {
 
 function refreshWallets() {
   const extensions = BrowserWallet.getInstalledWallets();
-  connection.replaceChildren(...extensions.map(option => new Option(option.name, option.name)));
+  connection.replaceChildren(...extensions.map(option => new Option(option.name, option.id)));
   get("extension-options").hidden = extensions.length === 0;
   get("wallet-help").textContent = extensions.length
-    ? "Choose an extension that is set to Cardano Preprod."
+    ? "Only installed Cardano extensions are listed. Choose one set to Preprod, then approve the connection in your wallet."
     : "No Cardano wallet extension was detected. You can run the demo with a test wallet created in this tab.";
 }
 get("connect").addEventListener("click", () => {
@@ -189,14 +189,18 @@ get("wallet-burner").addEventListener("click", () => {
 get("confirm-wallet").addEventListener("click", async () => {
   const button = get<HTMLButtonElement>("confirm-wallet");
   button.disabled = true;
-  get("wallet-help").textContent = "Waiting for your wallet to connect…";
+  get("wallet-help").textContent = "Unlock your wallet and approve the connection in its extension popup…";
+  let checkingProvider = false;
   try {
-    await requirePreprod();
+    if (!connection.value) throw new Error("No Cardano wallet extension is selected.");
     const candidate = await BrowserWallet.enable(connection.value);
     if ((await candidate.getNetworkId()) !== 0)
       throw new Error("Switch your wallet to Cardano Preprod and reconnect.");
-    wallet = candidate;
+    checkingProvider = true;
+    get("wallet-help").textContent = "Checking the Preprod connection…";
+    await requirePreprod();
     const address = await candidate.getChangeAddress();
+    wallet = candidate;
     get("connect").textContent = address.slice(0, 13) + "…";
     dialog.close();
     if (location.pathname === "/") {
@@ -206,7 +210,9 @@ get("confirm-wallet").addEventListener("click", async () => {
     }
   } catch (error) {
     get("wallet-help").textContent = error instanceof Error && error.message.startsWith("Switch")
-      ? error.message : "The wallet did not connect. Make sure the extension is unlocked, then try again.";
+      ? error.message : checkingProvider
+        ? "The wallet responded, but the Preprod connection could not be completed. Check your connection and try again."
+        : "The wallet did not connect. Unlock the extension, select its Cardano account on Preprod, and approve the connection request.";
   } finally {
     button.disabled = false;
   }

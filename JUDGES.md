@@ -1,5 +1,10 @@
 # Judge checks
 
+**Current submission entry:** [hosted v2 two-pool walkthrough](https://invoice-flow-odunayo.vercel.app/shared-financing). The original fresh-wallet homepage demo is v1; `/status` and `/verify-receipts` show the original deployment. [Version map](README.md#submission-scope-and-version-map) · [Measured counts](README.md#measured-tests-and-model-coverage) · [Signed ledger costs](README.md#observed-v2-costs-on-preprod)
+
+Historical checkpoints below retain the results and counts for their commits. Current disjoint module totals are 51 v1 compatibility tests, 24 v2 accounting/direct tests, 46 market/pool tests and 31 recovery tests: 152 total, comprising 147 units and five properties. Each property uses 500 samples in the current CI configuration.
+
+
 The commands below are the executable acceptance checks. Run them from the repository root with Node 22 or newer, Aiken v1.1.24, Yaci DevKit v0.12.0, just, and Gitleaks installed. The receipt verifier uses the hosted Preprod production proxy by default. Set `PREPROD_RECEIPTS` in the shell to point to a complete public manifest.
 
 ```sh judge-checks
@@ -245,3 +250,9 @@ A separately deployed recovery validator confirmed an unfunded-expiry refund of 
 A setup bookkeeping failure and overlapping wallet operations exposed reference and collateral selection hazards during this additional proof. The existing market reference was restored at its script address in [this transaction](https://preprod.cardanoscan.io/transaction/3cdf7bc43d0646f2bfde0bd8324ee81d76e15690ace1cd24f7fb416e8bc3f656). The refused reserve transaction's collateral was already consumed by that confirmed transaction; only after establishing that it could not land was the reserve rebuilt against the existing invoice. Its reserve was then refunded successfully, without a duplicate loan or invoice.
 
 The readiness pass passed 152 Aiken tests (147 units and five 500-sample properties), 19 focused offline tests including 229 compiled parity cases, library/web typechecks and the production frontend build. Existing validator bytes remain identical. Mobile browser verification checked six settlements and 15 LP redemptions with no open loans or financed invoices, and all three walkthrough scenarios were exercised without horizontal overflow at 390px. [Validation record](evidence/judge-ready/validation.json) · [Scanner finding review](evidence/judge-ready/secret-scan-review.json)
+
+## Selected mutation evidence and signed ledger costs
+
+The [fresh measurement](evidence/judge-ready/measured-tests.json) repeats all 152 Aiken tests. The [mutation harness](scripts/check-security-mutations.py) checks the passing baseline, makes one change per disposable copy, and requires the named test to fail. All five selected mutants were caught: principal capacity, supplier consent, pool quote, allocation conservation and expiry maturity. Deployable sources remained unchanged. [Report](evidence/judge-ready/security-mutations.json). This is a selected sample, not exhaustive mutation coverage or public malicious-transaction replays.
+
+The [ledger cost read-back](evidence/milestone-2/ledger-costs.json) uses confirmed signed transaction bytes, charged fees and summed redeemer budgets. It differs deliberately from the earlier unsigned builder-size journal. `just pool-costs` reproduces the measurements through a compatible Preprod proxy. No maximum-capacity transaction benchmark is claimed.

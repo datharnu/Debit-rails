@@ -1,161 +1,136 @@
 # InvoiceFlow
 
-Suppliers can wait for an approved invoice to be paid while still needing cash to fulfill the next order. InvoiceFlow lets a buyer sign the payable, a supplier draw working capital from a buyer-specific lender pool, and everyone verify the repayment and loss allocation.
+A supplier draws working capital against a buyer-approved invoice. Two independent liquidity pools can finance that invoice while Cardano enforces one shared lifetime principal limit. Repayment follows a deterministic holdback, reserve and lender-loss waterfall.
 
-**[Try InvoiceFlow on Preprod](https://invoice-flow-odunayo.vercel.app/)** · [Network and policy status](https://invoice-flow-odunayo.vercel.app/status)
+**[Open the hosted two-pool walkthrough](https://invoice-flow-odunayo.vercel.app/shared-financing)** · [Judge guide](JUDGE_WALKTHROUGH.md) · [Recorded walkthrough](evidence/judge-ready/walkthrough.mp4)
 
-**Verify:** [Recompute the published settlement in your browser](https://invoice-flow-odunayo.vercel.app/verify-receipts), or run `just verify-receipts evidence/preprod/receipts.jsonl`. For the complete local and public verification gate, run `just done-check`; prerequisites and executable checks are in [JUDGES.md](JUDGES.md).
+The primary v2 Preprod proof covers full, partial and default repayment, a same-invoice capacity race, independent invoice concurrency, pool collection and **15 distinct LP redemptions**. Live browser verification recomputes **six settlements** and checks for open loans. The recorded pools are empty; the walkthrough supplies evidence, not spending keys.
 
-**Measured result: 4 of 4 Preprod scenarios have published settlement and first-lender redemption receipts**, with expected and actual payouts matching. [Receipt manifest](evidence/preprod/receipts.jsonl)
+Built by **Emmanuel Olagbemisoye, solo builder**, for Build DeFi on Cardano. This is an **unaudited testnet prototype**, using synthetic invoices, controlled test wallets and valueless TEST_USD. Customer demand, legal assignment and collections require external validation. [Business hypothesis and discovery log](BUSINESS.md)
 
-Built by **Emmanuel Olagbemisoye, solo builder**, for Build DeFi on Cardano. This is an **unaudited testnet prototype**. All monetary examples use raw units of valueless TEST_USD. The customer beachhead and pricing are hypotheses, explained in [BUSINESS.md](BUSINESS.md).
+## Submission scope and version map
 
-## What the replay demonstrates
+| Version and submission role | Contract path | Deployment and interface | Receipts and verifier |
+| --- | --- | --- | --- |
+| **v2 market pools — primary submission protocol** | `receivable_market` + `receivable_pool`; two pools share invoice capacity | Cardano Preprod; [hosted walkthrough and operator controls](https://invoice-flow-odunayo.vercel.app/shared-financing) | [Public journal](evidence/milestone-2/preprod.jsonl), [verified results](evidence/milestone-2/preprod-verification.json); `just pool-verify-receipts` |
+| v1 — original guided demo and compatibility path | `invoice_book` + `liquidity`; one active loan per pool | Cardano Preprod; [extension-free guided demo](https://invoice-flow-odunayo.vercel.app/#demo). `/status` and `/verify-receipts` report this original deployment | [Four lifecycle receipts](evidence/preprod/receipts.jsonl); `just verify-receipts evidence/preprod/receipts.jsonl` |
+| v2 direct lenders — milestone-one accounting/validator baseline | `receivable`; lender wallets fund directly | Cardano Preprod; SDK/CLI evidence, not the guided homepage demo | [Three outcomes and concurrency journal](evidence/v2/preprod.jsonl); `just v2-verify-receipts` |
+| Recovery version — separate tested extension | `receivable_recovery`; unfunded-expiry reserve refund | Separate Preprod deployment; [40,000-unit refund](https://preprod.cardanoscan.io/transaction/336c42135203674e62402b2462680f587b786946a285a2be75c26d91ec34f6fd) | [Recovery journal](evidence/judge-ready/expiry-preprod.jsonl), [verification](evidence/judge-ready/expiry-verification.json); `just verify-expiry` |
 
-A supplier holds an approved invoice for 1,000,000 units. The pool advances 800,000 and holds 80,000 of that advance as supplier recourse. The supplier can spend 720,000 immediately. On full repayment the lender earns 140, and the protocol receives 8,000 in origination fees plus 35 as its share of financing income. These are synthetic terms. The proposed first customers are a Lagos distributor, its repeat suppliers and a financing partner. Customer interviews, underwriting costs and willingness to pay remain open questions. [Business case and discovery log](BUSINESS.md)
+All paths are testnet-only. Existing deployments keep their immutable validators. Old invoices cannot gain the recovery action. Capital moves from an idle v1 pool only through lender-authorized redemption and a new deposit; no automatic migration is claimed. [Policies and addresses](JUDGES.md) · [Versioned protocol specification](spec/receivable-v2.md)
 
-| Private Yaci scenario | Lenders | Buyer repaid | Lender credit at close | Supplier at close | Protocol fee | Reserve left |
+## Primary v2 result
+
+One invoice has face 1,000,000 and principal limit 800,000. Pool A advances 500,000 and pool B advances 300,000. The supplier receives 720,000 at draw; 80,000 remains as recourse holdback and 40,000 is dedicated reserve. Each pool independently derives its utilization-based quote on-chain.
+
+| Preprod scenario | Pool A claim paid | Pool B claim paid | Protocol fee | Supplier at close | Reserve returned to buyer | Contracted claim loss |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Full | 2 | 1,000,000 | 800,140 | 271,825 | 8,035 | 20,000 |
-| Partial | 2 | 715,000 | 800,140 | 0 | 0 | 14,860 |
-| Default | 2 | 0 | 100,000 | 0 | 0 | 0 |
-| Single lender | 1 | 1,000,000 | 800,140 | 271,825 | 8,035 | 20,000 |
+| [Full repayment](https://preprod.cardanoscan.io/transaction/09b079d7e888b9f102a8d0fa696b5ace0fefc05f1d729bbd1038ce1c0a3e649a) | 500,063 | 300,028 | 8,021 | 271,888 | 40,000 | 0 |
+| [Partial: buyer pays 600,000](https://preprod.cardanoscan.io/transaction/5fc46cfa3130f3c96137d2df03b817c648a9a3475045e352616cbf2a4215bae6) | 450,005 | 269,995 | 0 | 0 | 0 | 80,091 |
+| [Default: buyer pays 0](https://preprod.cardanoscan.io/transaction/8205e73a6599343eb432e6a44328a75fef22c0cd5b153e7d7cc9283e252353d0) | 75,000 | 45,000 | 0 | 0 | 0 | 680,091 |
 
-In the partial case the supplier’s 80,000 holdback and 5,140 of reserve cover the lender’s shortfall. In default, exhausting both yields 100,000 for lenders against the 800,140 claim. Each row compares independently specified expected payouts with values read back from the closing transaction. The verifier also follows the accepted invoice into funding and the closed pool into lender redemption. [Fixtures](off-chain/src/cases.ts) · [Receipt verifier](off-chain/src/receipt.ts) · [Transaction history](JUDGES.md)
+Amounts are raw TEST_USD units. Claim loss includes unpaid financing income. These v2 quotes differ from the original v1 fixture's 800,140 aggregate lender claim; they are separate deployments and fixtures. The v2 aggregate claim is 800,091. [v1 evidence and exact figures](JUDGES.md) · [v2 ledger verifier](off-chain/src/pool-receipt.ts)
 
-## Public Cardano Preprod transactions
+Settlement sends each pool a uniquely tagged receipt. Collection consumes that receipt and references the authentic terminal invoice before crediting pool cash and clearing its loan. LP shares redeem only when that pool is idle.
 
-All four scenarios completed on **Cardano Preprod (network magic 1)**. The receipt verifier checks the acceptance-to-funding input, buyer payments, exact settlement balances and the first lender redemption from chain data. [Four verified receipts](evidence/preprod/receipts.jsonl)
+## Shared-capacity race: one winner
 
-| Preprod scenario | Acceptance | Funding | Repayment | Settlement | First lender redemption |
-| --- | --- | --- | --- | --- | --- |
-| Full repayment | [Accept](https://preprod.cexplorer.io/tx/7b3ed22b47120a28eaa92eb26a424acc10493bf1e48ba22a64a68f970858f7ce) | [Fund](https://preprod.cexplorer.io/tx/70096787f0c2cc0526d7ca8012e154d6d2bfcf8ffaefe83bef91a43dbfecc253) | [Repay](https://preprod.cexplorer.io/tx/f68e528084ee3f39023e89fc6836ad662a51af2cd8dc101649a2e7295b80be21) | [Settle](https://preprod.cexplorer.io/tx/51850d03128ba062037df8536939e2aa010a0732d8e78f6d690edca655ec262e) | [Redeem](https://preprod.cexplorer.io/tx/5167732e66f166b29f9963554ff7190a17875f5e8f963986b10ff96be7a1576f) |
-| Partial repayment | [Accept](https://preprod.cexplorer.io/tx/c010de2c165598b2e82c857316b9c7b76a978303fc53500ffc44242b49286d60) | [Fund](https://preprod.cexplorer.io/tx/2d6a8fdadac5d66017b0523fc7e3cf0f5328cd05fcf1d07249736211af007098) | [Repay](https://preprod.cexplorer.io/tx/1a1a780d8cf1c73572489571e9b4583acc7adb4318ca621cb615c3984ce0755e) | [Settle](https://preprod.cexplorer.io/tx/01e650e4ef73c76c9e5f0e36a7c3486fd74a949543f95e3795bbc7097159a6e4) | [Redeem](https://preprod.cexplorer.io/tx/7c42e566a00c808579ece404c36431a2de6c9c7ce48d8484250988c417fd98fa) |
-| Buyer default | [Accept](https://preprod.cexplorer.io/tx/966494a77d60691996337e8f896d1182b54af583ee76d06e7b6f41eab61cb6c5) | [Fund](https://preprod.cexplorer.io/tx/dda4ec62c8091e5cfc423a087c64bb9c2d9eca3f00ba5e38472e9d0cc3923130) | No payment | [Settle](https://preprod.cexplorer.io/tx/3a674eddd807b10de0ae551c53cb5440800df8e97c3c9a37f5a541aedc6e88f4) | [Redeem](https://preprod.cexplorer.io/tx/9d17ec8ad8c452d943fd42cd72e553302c359df317231fb8e336dba9155e9be9) |
-| Single lender | [Accept](https://preprod.cexplorer.io/tx/c7cd3022ccb3a58bc5a4bc4ed2d74822b491aa30803b38d1ac1137f8a76bc5fe) | [Fund](https://preprod.cexplorer.io/tx/e88ef9187811f7cd2b44fe559d02c38c3891bdeb7a47b4739c29169a0878e21e) | [Repay](https://preprod.cexplorer.io/tx/6d61411ca6c98320dd0925b9fb0438b1bc6b612fba31ad83238da75302b89258) | [Settle](https://preprod.cexplorer.io/tx/0c34e9ea8ee0495daabc8ac33113759879d62cea1337e6972f1400e9ecb8c049) | [Redeem](https://preprod.cexplorer.io/tx/052461250532392c9aa780d41ca80408c7a4ed8a8d77a5ac6c85efda4ae403af) |
+Two fresh signed draws from different pools were submitted concurrently against the **same invoice output**, with only 300,000 principal capacity. Each attempted to draw the full 300,000. The [winning draw](https://preprod.cardanoscan.io/transaction/60f59e05aa1349b51fc7f872f3b9bbb55b660ef549bdca49a76b8bb0e32b521c) confirmed as that output's successor. The competing transaction has no confirmed successor; rebuilding its draw from the winning state failed the shared-capacity check **before resubmission**.
 
-| Preprod script | Address | Policy ID |
-| --- | --- | --- |
-| Invoice registry | `addr_test1wzkpstu7x6q05u6z8apjwnfwdv9k8qk5ur49xu6h4ufnnrqjrzydu` | `ac182f9e3680fa73423f43274d2e6b0b6382d4e0ea537357af13398c` |
-| Full repayment pool | `addr_test1wz54xqkzcjdeugw6c6gtg80rr0jjm7lwhjs9kuj0l7q629gps5fu5` | `a95302c2c49b9e21dac690b41de31be52dfbeebca05b724fff81a515` |
-| Partial repayment pool | `addr_test1wzwx2jx2a4a4umkn4mxptlf9yf4ee8wwdevn0cwzhhg6taq5nyda9` | `9c6548caed7b5e6ed3aecc15fd25226b9c9dce6e5937e1c2bdd1a5f4` |
-| Buyer default pool | `addr_test1wrtpsgdk3kz3g4p2p377jm23979njs833gh0548jk95p5zsy73nrf` | `d61821b68d8514542a0c7de96d512f8b3940f18a2efa54f2b1681a0a` |
-| Single lender pool | `addr_test1wrg25s25kf3pnlxrhj00vpf8ha3q5sj0pyxg9zer6suhaqg3fp69c` | `d0aa4154b26219fcc3bc9ef60527bf620a424f090c828b23d4397e81` |
+The journal records both submissions and the rebuild assertion. This is not a claim that an over-capacity rebuilt transaction was submitted to and rejected by a node. Validator rejection tests and mutation checks separately exercise the capacity guard. Two independent invoice/pool draws both confirmed: [A](https://preprod.cardanoscan.io/transaction/108e403106d05c5390682e3d4e34d637504e3b0b91164ce660ca8b4fe864f811), [B](https://preprod.cardanoscan.io/transaction/a0fc5a3f23e1e36b0aa944e95790826f67b53f06def233f52d8801a12913d485).
 
-| Preprod scenario | Lender credit | Supplier payout | Protocol fee | Reserve left |
+Draws serialize per invoice and per pool, not through a global invoice lock. These two-pool observations do not establish production throughput. [Race implementation](off-chain/src/pool-replay.ts) · [Public journal](evidence/milestone-2/preprod.jsonl) · [Independent verification](evidence/milestone-2/preprod-verification.json)
+
+## Measured tests and model coverage
+
+Current Aiken groups below are **disjoint**, not cumulative milestone totals. Every property runs with `--max-success 500` in the current Justfile and CI.
+
+| Current test scope | Unit tests | Properties | Total tests | Property samples |
 | --- | ---: | ---: | ---: | ---: |
-| Full repayment | 800140 | 271825 | 8035 | 20000 |
-| Partial repayment | 800140 | 0 | 0 | 14860 |
-| Buyer default | 100000 | 0 | 0 | 0 |
-| Single lender | 800140 | 271825 | 8035 | 20000 |
+| v1 compatibility modules, including scaffold/test asset | 48 | 3 | 51 | 1,500 |
+| v2 accounting + direct-lender validator | 22 | 2 | 24 | 1,000 |
+| v2 market + pool validators | 46 | 0 additional | 46 | Reuse the accounting properties |
+| Separate recovery validator | 31 | 0 additional | 31 | — |
+| **Current full suite** | **147** | **5** | **152** | **2,500** |
 
-The following setup transactions came from an earlier Preprod attempt and were independently located through Demeter and Koios.
+The historical cumulative checkpoints were 75 tests after direct financing, 121 after market pools and 152 after recovery. They must not be added together. These are test instances across versioned validators, not a count of unique invariants; recovery includes retained market regressions. Earlier v1-only records retain their counts for those commits. [Fresh per-module measurement](evidence/judge-ready/measured-tests.json) · [Historical checkpoints](JUDGES.md)
 
-| Setup action | Preprod explorer |
+| Additional model/reference coverage | Measured cases |
+| --- | ---: |
+| TypeScript generated portfolios, 1–32 lenders, conservation and proportional rounding error below one raw unit | 3,200 |
+| Every payment amount 0–1,000 for the fixed two-claim portfolio | 1,001 |
+| Compiled Aiken versus TypeScript: allocation / append / settlement / CBOR / partial-price quotes | 160 / 32 / 3 / 2 / 32 = **229** |
+
+The v1 properties check financial conservation, priority and nonnegative payouts. The two v2 properties check allocation conservation and proportional fairness. These generated cases and samples are not additional independent unit-test counts. They prove accounting rules, not maximum-size transaction budgets. [Reference tests](off-chain/src/receivable-v2.test.ts) · [Compiled parity](off-chain/src/receivable-v2-parity.test.ts) · [Aiken properties](on-chain/lib/receivable_v2.ak)
+
+## Observed v2 costs on Preprod
+
+| Action | Signed bytes | Fee (tADA) | Memory units | Step units |
+| --- | ---: | ---: | ---: | ---: |
+| [LP deposit (pool A)](https://preprod.cardanoscan.io/transaction/52e81c664b7bf27a385f124a25d21406dbe7374a98d13ee81c103764445e6f45) | 814 | 0.374536 | 583,366 | 201,522,072 |
+| [Buyer acceptance](https://preprod.cardanoscan.io/transaction/23ff09bd66daf6156b6d3238e7add185034292f5eac601007968ae87678c6894) | 1,164 | 0.381713 | 731,195 | 249,817,745 |
+| [Reserve contribution](https://preprod.cardanoscan.io/transaction/b9b21b6829608ec79d278032331b2ff65986aea522226e69cd57636a34753e19) | 831 | 0.337587 | 374,379 | 126,566,103 |
+| [Pool A draw (500,000)](https://preprod.cardanoscan.io/transaction/31975b2bc94b0dddb193c475f808b02b4dbc90869281e848cbed1e79426624e6) | 1,873 | 0.657672 | 2,052,434 | 713,375,537 |
+| [Pool B draw (300,000)](https://preprod.cardanoscan.io/transaction/a4c4ac56caf7939da0893613896d12228bcf8dfd265df1345c774df7f4353afe) | 1,920 | 0.662619 | 2,089,126 | 723,944,002 |
+| [Buyer repayment](https://preprod.cardanoscan.io/transaction/e01adfb99715d9d1d0a4a767c332e04f8ad66e24ebceb90ab9aff608fc2eca58) | 1,011 | 0.352056 | 454,084 | 153,611,377 |
+| [Invoice settlement](https://preprod.cardanoscan.io/transaction/09b079d7e888b9f102a8d0fa696b5ace0fefc05f1d729bbd1038ce1c0a3e649a) | 1,851 | 0.450255 | 1,160,811 | 435,572,893 |
+| [Pool A collection](https://preprod.cardanoscan.io/transaction/75c62913bec17d7eaac91160beb050dcc6222848b42535f5145adbd1d7322ae9) | 804 | 0.411848 | 1,042,581 | 357,618,927 |
+| [Pool B collection](https://preprod.cardanoscan.io/transaction/96ecf3ba8f3e4df083f81b958f7067026525e56a1e8253374237cded278e26ba) | 714 | 0.405989 | 1,017,475 | 351,369,153 |
+| [LP redemption (pool A)](https://preprod.cardanoscan.io/transaction/7df52f6bf6ca8e2c33434f203cc8f6d482cc88b0899197d1947ad0f0d2c8db7d) | 921 | 0.374424 | 527,632 | 179,269,126 |
+| [LP redemption (pool B)](https://preprod.cardanoscan.io/transaction/79e60b7d0504d9a7062f5c7cc09c0789e4ee4549cea3c7f5b0807ed33af0e2cc) | 827 | 0.367159 | 490,162 | 165,851,717 |
+
+These are **confirmed signed transaction sizes**, charged ledger fees, and summed execution budgets recorded in redeemers. They are not unsigned builder sizes or a wall-clock CPU benchmark. The earlier [builder journal](evidence/milestone-2/costs.json) explicitly records unsigned sizes; [ledger read-back](evidence/milestone-2/ledger-costs.json) is the source for this table. These fixtures use reference scripts. Reference publication, minimum ADA and collateral are separate; no 32-claim maximum-size ledger proof is claimed.
+
+Run `just pool-costs` to independently read and compare the recorded ledger values.
+
+## Security evidence and limits
+
+Markers authenticate invoice and pool states. Partner Draw redeemers, supplier consent, cash debits, holdback backing, exact continuations and invoice-bound payout tags are independently checked on-chain. Settlement and collection cannot pay a pool claim twice. Five selected source mutations were tested in isolated copies, leaving deployable sources unchanged:
+
+| Weakened rule | Test that caught it |
 | --- | --- |
-| Register arbiter and prepare seeds | [`94545042689925c89e81816ecfb115aced361361fae06127e60223c836751ff4`](https://preprod.cexplorer.io/tx/94545042689925c89e81816ecfb115aced361361fae06127e60223c836751ff4) |
-| Mint TEST_USD | [`1f88202abd445c09834e93c4ac92de384fe083d23a7da5ebc44fcea4a03c268b`](https://preprod.cexplorer.io/tx/1f88202abd445c09834e93c4ac92de384fe083d23a7da5ebc44fcea4a03c268b) |
-| Distribute fixture balances | [`e20ac1017890135c5c67abbb4dc796cbf2e1c23a31992af4b35c888a5ed95b80`](https://preprod.cexplorer.io/tx/e20ac1017890135c5c67abbb4dc796cbf2e1c23a31992af4b35c888a5ed95b80) |
-| Launch invoice-book Settings | [`829c4d3c1ef453b5cf0e078bf796af2b9181fa6c653af4410e7452ca5796bb64`](https://preprod.cexplorer.io/tx/829c4d3c1ef453b5cf0e078bf796af2b9181fa6c653af4410e7452ca5796bb64) |
-| Initialize invoice registry | [`c8f826af8b8bc512224345745b1540ce96df990f54a020b3f96432d9dd5dda69`](https://preprod.cexplorer.io/tx/c8f826af8b8bc512224345745b1540ce96df990f54a020b3f96432d9dd5dda69) |
+| Use face instead of approved principal limit | `receivable_market.reject_draw_over_shared_limit` |
+| Remove supplier-signature requirement | `receivable_market.reject_unsigned_supplier` |
+| Accept an inflated pool quote | `receivable_pool.reject_fabricated_quote` |
+| Replace cumulative allocation with independent floors | `receivable_v2.allocation_conserves_cash` |
+| Permit expiry before maturity | `receivable_recovery.reject_expiry_before_maturity` |
 
-For provider setup, copy [.env.example](.env.example) to `.env.local` and follow the [Preprod configuration](PREPROD_STATUS.md). Run `just preprod-check` before connecting a test wallet.
+All five selected mutants were caught. This is a bounded mutation sample, not exhaustive mutation coverage or an audit. [Mutation report](evidence/judge-ready/security-mutations.json) · [Reproduction script](scripts/check-security-mutations.py)
 
-## Run
+[Four tampered pool receipt records](evidence/milestone-2/receipt-negative-checks.json) and [six direct-lender receipt tamper cases](evidence/v2/validation.json) were rejected by read-only verification. Validator attack tests, receipt tampering, transaction-building refusals and node-submitted rejections are distinct evidence categories. A complete public malicious-transaction replay campaign is not claimed. [Security controls](SECURITY.md) · [Threat model](THREAT_MODEL.md) · [Operational limits](LIMITS.md)
 
-Install Node 22, Aiken v1.1.24, just and Yaci DevKit 0.12.0. The aggregate check builds the validators and SDK, then starts a local ledger and exercises the actual transactions.
+The recovery extension returns dedicated reserve to the buyer only after an unpaid, unfunded invoice expires. Its terminal marker and minimum ADA remain locked. Old deployments retain the unfunded-expiry limitation. External duplicate assignments, buyer fraud, collections and legal enforceability remain outside the contracts.
+
+## Tools and reproducibility
+
+The repository was generated by **cardano-init**. The Aiken blueprint remains the on-chain/off-chain component seam. Pinned **ContractsLibrary v0.2.0** supplies authenticated Settings, delayed proposal/apply, credential authorization and freeze-authority registration. DAO adjudication and vesting are not integrated. [Exact library call sites and provenance](RUBRIC_MAP.md) · [Licenses](PROVENANCE.md)
+
+Use Node 22, Aiken 1.1.24, just and Yaci DevKit 0.12.0:
 
 ```sh
 just verify
+just mutation-check
+cd off-chain
+npm run typecheck:web
 ```
 
-Run `just frontend` for the wallet interface. Configure the test-only provider and public deployment using [.env.example](.env.example). The buyer accepts invoice terms and repays. The supplier confirms the quoted advance and recourse holdback. Lenders deposit funds and redeem pool shares once the active invoice settles. [Demo script](DEMO.md)
+Public, read-only evidence checks, from the repository root:
 
-## How the money moves
-
-```mermaid
-flowchart LR
-  B[Buyer signature] --> I[Accepted invoice NFT]
-  L[Lender deposits] --> P[Buyer pool]
-  S[Delayed Settings] --> P
-  I --> D[Atomic draw]
-  P --> D
-  D --> A[Supplier cash advance]
-  D --> E[Recourse in escrow]
-  R[Buyer payment] --> E
-  E --> W[Settlement]
-  V[Prefunded reserve] --> W
-  W --> P
-  W --> F[Protocol fee]
-  W --> U[Supplier residual]
+```sh
+just pool-verify-receipts
+just verify-expiry
+just v2-verify-receipts
+just pool-costs
 ```
 
-Cardano lets the draw spend the unique accepted invoice and authenticated pool output in one transaction. Settlement records lender cash and the remaining reserve in the pool datum. Distinct inline payout tags identify cash paid to the supplier and fee recipient. The marker prevents repeated funding of the same canonical payable **inside this registry on Cardano**. Assignments elsewhere and delivery of goods require off-chain checks. [Protocol](spec/invoiceflow.md) · [Security tests](SECURITY.md)
+The [CI workflow](.github/workflows/check.yml) runs the strict Yaci gate, 500-sample properties, mutation checks, chain-proxy route checks, web typechecking and production build. Public Preprod replay/verification and interactive browser checks run outside CI. [Passing protocol release gate](https://github.com/datharnu/Debit-rails/actions/runs/49113088876) · [Judge evidence](JUDGES.md)
 
-The first commit is the unmodified cardano-init scaffold. ContractsLibrary supplies Settings, delayed proposal and apply, credential authorization and stake-script registration. MeshJS builds transactions. Yaci runs the integration ledger. Demeter is the configured Preprod provider. [Code and licenses](PROVENANCE.md) · [Tool friction](FRICTION.md) · [Judging criteria](RUBRIC_MAP.md)
+The hosted `/shared-financing` route is published and mobile-corrected. [Hosted verification record](evidence/judge-ready/hosted-release.json). For local reproduction, run `just frontend` and open that route on loopback. Connected-wallet controls retain pending hashes across reloads, but real extension signing through that new panel has not been rehearsed. The fresh extension-free guided homepage flow remains v1. [Hosting](HOSTING.md) · [Judge guide](JUDGE_WALKTHROUGH.md)
 
-The [CI workflow](.github/workflows/check.yml) runs `just verify` and builds the browser app on pushes and pull requests. The broader `just done-check` also scans secrets, verifies public receipts and checks submission docs. Recorded local results are in [JUDGES.md](JUDGES.md).
+## Business and next milestones
 
+The proposed first users are a distributor, repeat suppliers and a financing partner. Customer interviews, underwriting costs and willingness to pay remain open questions. Test-wallet loops are mechanism evidence, not traction. [Business case](BUSINESS.md)
 
-## Contract and wallet behavior
+The next proposed protocol build is a **funded auction**: actual bid escrow, lowest rate first, a fixed tie-break, bounded fills and expiry refunds, followed by accounting tests and a confirmed replay. The separate `stretch/reverse-auction` prototype is not integrated into the submission core.
 
-| Stage | What the contracts enforce | What the participant sees |
-| --- | --- | --- |
-| Register a payable | The buyer signs the terms. The registry checks the buyer-scoped payable digest, records it permanently and mints one marker NFT. Each registry holds up to 64 digests. | The buyer submits terms. A supplier can look up the marker and see whether the invoice is accepted or funded. |
-| Price and fund | The invoice and pool scripts check each other in the same transaction. The pool checks buyer identity, exposure cap, available cash and supplier consent. The rate follows post-draw utilization. The advance and fees round down, the recourse holdback and started financing days round up. | The supplier reviews the quote and signs the draw. The wallet receives the advance less recourse. |
-| Provide liquidity | A buyer pool tracks up to 32 lender positions in one unspent transaction output (UTxO). One loan can be active at a time. Lenders can deposit or redeem shares when the pool has no outstanding loan. | The lender can inspect the pool, deposit and redeem. A competing spend requires a fresh transaction against the current pool output. |
-| Repay and settle | Repayments accumulate in escrow. Full payment permits immediate close. A short payment can close after maturity. Cash covers lenders first, then protocol fees, then the supplier. Losses use supplier recourse, then the prefunded reserve, then lender capital. | The waterfall explainer shows who receives money and who bears a loss. Lender proceeds remain in the pool until redemption. |
-| Administer | ContractsLibrary Settings authenticates configuration and delays the application of proposed changes. Credential authorization controls admin and arbiter actions. The registered stake script authorizes a freeze through a zero withdrawal. | A freeze stops new deposits and draws. Repayment, settlement and eligible withdrawals can continue. |
-
-Each pool enforces its own exposure cap. Independent pool deployments can fund the same buyer. The protocol depends on external checks for invoice authenticity, legal assignment and collections. [Protocol specification](spec/invoiceflow.md) · [Operational limits](LIMITS.md)
-
-## Security and verification
-
-Payout tags bind payments to a pool, invoice and role. Validators check the expected token balance, minimum ADA preservation, finite draw intervals and exact continuation datums. Negative tests cover unauthorized funding, duplicate markers, altered terms, repeated payouts, stale pool references and position limits. Three property tests exercise value conservation, payment order and nonnegative payouts. [Attack-to-test table](SECURITY.md) · [Threat model](THREAT_MODEL.md)
-
-Run `cd on-chain && aiken check -D --max-success 500` to repeat the randomized checks with warnings treated as errors. The strict devnet run and browser build are configured on push and pull requests. [Workflow](.github/workflows/check.yml) · [Recorded CI run](https://github.com/datharnu/Debit-rails/actions/runs/49034322889)
-
-## Roadmap
-
-The submitted core uses the pool’s utilization-based rate. The reverse auction is designed and prototyped on the separate `stretch/reverse-auction` branch. It remains roadmap for the submitted core.
-
-To integrate the auction, the draw must read the authenticated live pool datum as a reference input and compute the reserve rate on-chain. Lenders must commit actual funds with their bids. A Cardano Preprod replay must verify the pool-rate fallback with one bidder and the winning discount with multiple bidders.
-
-A dispute window, adjudication, tranches, and a yield view are also roadmap. [Scope and limits](LIMITS.md)
-
-## Hosted judge frontend
-
-[Open InvoiceFlow](https://invoice-flow-odunayo.vercel.app/) · [Network and policy status](https://invoice-flow-odunayo.vercel.app/status) · [Verify the published settlement](https://invoice-flow-odunayo.vercel.app/verify-receipts)
-
-### Try it in 3 minutes
-
-1. Open **Network and policy status** and confirm **Cardano Preprod, network magic 1**.
-2. Select **Create test wallet** to generate a browser session wallet. This takes no browser extension.
-3. Open **Verify the published settlement** and select **Verify published scenario**. Compare the four values to the full-repayment row above.
-
-For a live wallet run, select **Try the live demo** and follow the next action in the progress panel. The demo creates a wallet, requests test ADA, prepares the three roles, and guides you through lender redemption. Multiple Preprod confirmations make this flow longer than the three-minute walkthrough. [Faucet configuration and browser test](HOSTING.md)
-
-The full submission gate is `just done-check`. It requires four published Preprod receipts, including redemption, along with the strict local checks. [Acceptance commands](JUDGES.md)
-
-## Shared receivable financing, v2
-
-The experimental v2 SDK and replay finance one payable from two direct lenders
-under one capacity limit. Preprod receipts demonstrate full, partial and default
-settlement with per-lender payouts. `just v2-verify-receipts` recomputes the three
-waterfalls from confirmed outputs. [Judge evidence](JUDGES.md#phase-1-shared-receivable-financing) ·
-[Protocol and deployment limits](spec/receivable-v2.md)
-
-The milestone 2 market-pool SDK adds two authenticated pools funding the same
-invoice, on-chain utilization quotes, tagged settlement collection and LP
-redemption. The original deployed pools retain their own validators. Run
-`just pool-verify-receipts` to inspect the new public proof.
-[Pool architecture and limits](spec/receivable-v2.md#milestone-two-pool-integration) ·
-[Milestone 2 evidence](evidence/milestone-2/)
-
-## Judge walkthrough and recovery
-
-Open `/shared-financing` in the local frontend for the recorded two-pool lifecycle, all three repayment outcomes, current-state lookup, and independent Preprod verification. Connected-wallet controls use public deployment configuration and keep pending transaction hashes across reloads. The recorded deployment is empty; it supplies evidence, not wallets to spend from. [Three-minute judge guide](JUDGE_WALKTHROUGH.md)
-
-A separately versioned recovery validator has confirmed expiry of an unfunded invoice with an exact 40,000-unit buyer reserve refund. Run `just verify-expiry` to read and verify it. Existing immutable deployments keep their original expiry limitation. Minimum ADA and the identity marker remain locked.
-
-CI runs on-chain expiry refusal tests, 500-sample properties, domain/parity tests, Yaci integrations, web typechecking and the production build. Public Preprod replays/verifiers and interactive browser checks run outside CI. The new view and controls have local build and browser validation; repository changes do not automatically publish the hosted website.
+ContractsLibrary DAO disputes require voter eligibility, conflicts, quorum, deadline, fallback and exact fund effects before implementation. Vesting remains a proposed extension for an agreed staged-release use. ERP imports, collection partners, insurance, queued redemptions and secondary participations remain clearly unbuilt roadmap. [Scope and limits](LIMITS.md)

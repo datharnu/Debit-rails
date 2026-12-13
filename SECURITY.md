@@ -68,3 +68,11 @@ One invoice output serializes its draws. A ledger race tests one winner and reje
 The separately versioned recovery script appends Expire and preserves existing action encodings. It checks strict post-maturity validity, no claims, zero paid cash and an open invoice; it preserves the identity marker, terms and minimum ADA, and requires the exact invoice-tagged reserve payout to the configured buyer. Tests reject early expiry, redirection, underpayment, funded invoices and repeat expiry. The public receipt verifier independently checks input lineage, beneficiary, exact reserve amount, maturity and terminal backing. This does not patch deployed old scripts.
 
 Reference scripts must be excluded from wallet seed/fee selection. The restored public market reference is held at its script address rather than a normal payment address. Its test ADA is locked. An interrupted signed attempt remains guarded until confirmation, known consumption of a required input/collateral, or a separately verified expiry. Provider absence alone does not prove non-delivery.
+
+## Measured security evidence categories
+
+The current suite has five properties: three v1 finance properties and two v2 allocation properties, each run with 500 samples. Totals, historical checkpoints and generated-model cases are separated in the [measured-results table](README.md#measured-tests-and-model-coverage). The v2 model covers 3,200 generated 1–32-lender portfolios and 1,001 fixed-portfolio payment amounts; compiled parity covers 229 cases.
+
+Five selected security mutants were caught in isolated copies by the named tests in [this report](evidence/judge-ready/security-mutations.json). Baseline tests passed and deployable sources remained unchanged; compile errors do not count as a caught mutant. The harness runs in CI. This does not establish exhaustive mutation coverage or an audit.
+
+Validator refusal tests, four tampered pool-receipt records, six direct-receipt tamper cases, the actual competing-input Preprod race, and the client's rejection of a rebuilt excess draw are different kinds of evidence. No public replay campaign of all malicious transactions is claimed. The losing over-capacity rebuild was rejected before resubmission, rather than submitted to the node as an attack.

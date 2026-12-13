@@ -66,5 +66,6 @@
     "file": "walkthrough.mp4",
     "seconds": 204.299033,
     "narration": false
-  }
+  },
+  "snapshot_stage": "Local readiness pass before the initial frontend publication. The later hosted release is recorded separately in hosted-release.json."
 }

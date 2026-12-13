@@ -1,0 +1,106 @@
+{
+  "network": "cardano-preprod",
+  "measurement": "Confirmed signed transaction bytes, ledger fee and sum of recorded redeemer execution units.",
+  "scope": "Two-pool fixtures using reference scripts. Not a maximum-size 32-claim benchmark; reference publication/minimum ADA are separate.",
+  "transactions": [
+    {
+      "stage": "full-deposit-a",
+      "tx": "52e81c664b7bf27a385f124a25d21406dbe7374a98d13ee81c103764445e6f45",
+      "signedBytes": 814,
+      "feeLovelace": "374536",
+      "memory": "583366",
+      "steps": "201522072",
+      "redeemers": 1
+    },
+    {
+      "stage": "full-accept",
+      "tx": "23ff09bd66daf6156b6d3238e7add185034292f5eac601007968ae87678c6894",
+      "signedBytes": 1164,
+      "feeLovelace": "381713",
+      "memory": "731195",
+      "steps": "249817745",
+      "redeemers": 2
+    },
+    {
+      "stage": "full-reserve",
+      "tx": "b9b21b6829608ec79d278032331b2ff65986aea522226e69cd57636a34753e19",
+      "signedBytes": 831,
+      "feeLovelace": "337587",
+      "memory": "374379",
+      "steps": "126566103",
+      "redeemers": 1
+    },
+    {
+      "stage": "full-draw-a",
+      "tx": "31975b2bc94b0dddb193c475f808b02b4dbc90869281e848cbed1e79426624e6",
+      "signedBytes": 1873,
+      "feeLovelace": "657672",
+      "memory": "2052434",
+      "steps": "713375537",
+      "redeemers": 2
+    },
+    {
+      "stage": "full-draw-b",
+      "tx": "a4c4ac56caf7939da0893613896d12228bcf8dfd265df1345c774df7f4353afe",
+      "signedBytes": 1920,
+      "feeLovelace": "662619",
+      "memory": "2089126",
+      "steps": "723944002",
+      "redeemers": 2
+    },
+    {
+      "stage": "full-pay",
+      "tx": "e01adfb99715d9d1d0a4a767c332e04f8ad66e24ebceb90ab9aff608fc2eca58",
+      "signedBytes": 1011,
+      "feeLovelace": "352056",
+      "memory": "454084",
+      "steps": "153611377",
+      "redeemers": 1
+    },
+    {
+      "stage": "full-close",
+      "tx": "09b079d7e888b9f102a8d0fa696b5ace0fefc05f1d729bbd1038ce1c0a3e649a",
+      "signedBytes": 1851,
+      "feeLovelace": "450255",
+      "memory": "1160811",
+      "steps": "435572893",
+      "redeemers": 1
+    },
+    {
+      "stage": "full-collect-e01ee4",
+      "tx": "75c62913bec17d7eaac91160beb050dcc6222848b42535f5145adbd1d7322ae9",
+      "signedBytes": 804,
+      "feeLovelace": "411848",
+      "memory": "1042581",
+      "steps": "357618927",
+      "redeemers": 2
+    },
+    {
+      "stage": "full-collect-d7065d",
+      "tx": "96ecf3ba8f3e4df083f81b958f7067026525e56a1e8253374237cded278e26ba",
+      "signedBytes": 714,
+      "feeLovelace": "405989",
+      "memory": "1017475",
+      "steps": "351369153",
+      "redeemers": 2
+    },
+    {
+      "stage": "full-redeem-0",
+      "tx": "7df52f6bf6ca8e2c33434f203cc8f6d482cc88b0899197d1947ad0f0d2c8db7d",
+      "signedBytes": 921,
+      "feeLovelace": "374424",
+      "memory": "527632",
+      "steps": "179269126",
+      "redeemers": 1
+    },
+    {
+      "stage": "full-redeem-1",
+      "tx": "79e60b7d0504d9a7062f5c7cc09c0789e4ee4549cea3c7f5b0807ed33af0e2cc",
+      "signedBytes": 827,
+      "feeLovelace": "367159",
+      "memory": "490162",
+      "steps": "165851717",
+      "redeemers": 1
+    }
+  ]
+}

@@ -20,5 +20,7 @@ jobs:
       - run: npm ci --prefix off-chain
       - run: npm install --global @bloxbean/yaci-devkit@0.12.0
       - run: just verify
+      - run: just mutation-check
+      - run: node --test api/chain.test.mjs
       - run: npm run typecheck:web --prefix off-chain
       - run: cd off-chain && npx --no-install vite build web --outDir "$RUNNER_TEMP/invoiceflow-ui"

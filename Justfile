@@ -91,3 +91,11 @@ pool-verify-receipts file="evidence/milestone-2/preprod.jsonl":
 # Read-only expiry recovery evidence; this never changes the old deployments.
 verify-expiry file="evidence/judge-ready/expiry-preprod.jsonl":
     cd off-chain && node --import tsx src/expiry-verify.ts "{{absolute_path(file)}}"
+
+# Read confirmed signed sizes, fees and redeemer budgets for the v2 fixture.
+pool-costs file="evidence/milestone-2/costs.json":
+    cd off-chain && node --import tsx src/pool-costs.ts "{{absolute_path(file)}}"
+
+# Run selected security mutations in disposable source copies.
+mutation-check:
+    python3 scripts/check-security-mutations.py

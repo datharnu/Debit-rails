@@ -1,6 +1,8 @@
 # InvoiceFlow: judge walkthrough
 
-Use Node 22, Aiken 1.1.24 and the pinned packages. Run `just build`, then `just frontend`. Open `http://127.0.0.1:4173/shared-financing`.
+Start with the **[hosted two-pool walkthrough](https://invoice-flow-odunayo.vercel.app/shared-financing)**. It is published on Preprod and includes the mobile layout correction. The primary submission protocol is v2 market pools; the homepage's fresh extension-free guided flow is v1. [Version/deployment/receipt map](README.md#submission-scope-and-version-map)
+
+For local reproduction, use Node 22, Aiken 1.1.24 and the pinned packages. Run `just build`, then `just frontend`, and open `http://127.0.0.1:4173/shared-financing`.
 
 ## Three-minute presentation
 
@@ -29,6 +31,7 @@ The operator panel accepts public deployment JSON, reads pool/invoice state and 
 ```sh
 just build
 just test-on-chain
+just mutation-check
 cd off-chain
 npm run typecheck:web
 npm test
@@ -42,6 +45,7 @@ Read-only public evidence, from the repository root:
 just pool-verify-receipts
 just verify-expiry
 just v2-verify-receipts
+just pool-costs
 ```
 
 Set `PREPROD_RECEIPTS_API` to a compatible provider proxy if needed. These commands never sign transactions. Preprod submitting replays require configured test-wallet credentials and are not CI steps.
@@ -56,4 +60,4 @@ The recovery validator's confirmed reserve-refund receipt is in [expiry evidence
 
 ERP imports, collection partners, insurance, queued redemptions, secondary participations, DAO dispute adjudication and vesting releases are not built or integrated. No partner, customer traction, production audit, mainnet readiness, legal assignment enforcement or maximum-size 32-claim transaction proof is claimed.
 
-The hosted website is not updated merely by editing this repository. The new view is tested locally; publish the validated build separately before using its hosted URL in a submission.
+The hosted `/shared-financing` route was verified after deployment, including all three scenarios and live verification of six settlements and 15 LP redemptions. The [measured-results table](README.md#measured-tests-and-model-coverage) separates v1, v2 and recovery tests; the [cost table](README.md#observed-v2-costs-on-preprod) uses confirmed signed sizes and ledger budgets.

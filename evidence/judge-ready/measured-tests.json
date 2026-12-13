@@ -1,0 +1,170 @@
+{
+  "command": "aiken check -D --max-success 500 on-chain",
+  "seed": 4106313202,
+  "summary": {
+    "total": 152,
+    "passed": 152,
+    "failed": 0,
+    "kind": {
+      "unit": 147,
+      "property": 5
+    }
+  },
+  "modules": [
+    {
+      "name": "credit",
+      "summary": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "kind": {
+          "unit": 3,
+          "property": 0
+        }
+      }
+    },
+    {
+      "name": "finance",
+      "summary": {
+        "total": 7,
+        "passed": 7,
+        "failed": 0,
+        "kind": {
+          "unit": 4,
+          "property": 3
+        }
+      }
+    },
+    {
+      "name": "freeze_authority",
+      "summary": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "kind": {
+          "unit": 3,
+          "property": 0
+        }
+      }
+    },
+    {
+      "name": "giftcard",
+      "summary": {
+        "total": 7,
+        "passed": 7,
+        "failed": 0,
+        "kind": {
+          "unit": 7,
+          "property": 0
+        }
+      }
+    },
+    {
+      "name": "invoice_book",
+      "summary": {
+        "total": 17,
+        "passed": 17,
+        "failed": 0,
+        "kind": {
+          "unit": 17,
+          "property": 0
+        }
+      }
+    },
+    {
+      "name": "liquidity",
+      "summary": {
+        "total": 12,
+        "passed": 12,
+        "failed": 0,
+        "kind": {
+          "unit": 12,
+          "property": 0
+        }
+      }
+    },
+    {
+      "name": "receivable",
+      "summary": {
+        "total": 16,
+        "passed": 16,
+        "failed": 0,
+        "kind": {
+          "unit": 16,
+          "property": 0
+        }
+      }
+    },
+    {
+      "name": "receivable_market",
+      "summary": {
+        "total": 25,
+        "passed": 25,
+        "failed": 0,
+        "kind": {
+          "unit": 25,
+          "property": 0
+        }
+      }
+    },
+    {
+      "name": "receivable_pool",
+      "summary": {
+        "total": 21,
+        "passed": 21,
+        "failed": 0,
+        "kind": {
+          "unit": 21,
+          "property": 0
+        }
+      }
+    },
+    {
+      "name": "receivable_recovery",
+      "summary": {
+        "total": 31,
+        "passed": 31,
+        "failed": 0,
+        "kind": {
+          "unit": 31,
+          "property": 0
+        }
+      }
+    },
+    {
+      "name": "receivable_v2",
+      "summary": {
+        "total": 8,
+        "passed": 8,
+        "failed": 0,
+        "kind": {
+          "unit": 6,
+          "property": 2
+        }
+      }
+    },
+    {
+      "name": "test_usd",
+      "summary": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0,
+        "kind": {
+          "unit": 2,
+          "property": 0
+        }
+      }
+    }
+  ],
+  "property_samples_per_test": 500,
+  "typescript_generated_portfolios": 3200,
+  "payment_amounts_in_fixed_portfolio": 1001,
+  "compiled_parity": {
+    "allocation": 160,
+    "claim_append": 32,
+    "settlement": 3,
+    "cbor": 2,
+    "partial_quotes": 32,
+    "total": 229
+  }
+}

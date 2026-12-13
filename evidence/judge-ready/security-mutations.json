@@ -1,0 +1,52 @@
+{
+  "scope": "Five selected source mutants; not exhaustive mutation coverage, an audit, or node-submitted attack transactions.",
+  "seed": 783039210,
+  "max_success": 500,
+  "mutants": [
+    {
+      "name": "invoice-capacity",
+      "file": "lib/receivable_v2.ak",
+      "test": "receivable_market.reject_draw_over_shared_limit",
+      "killed": true,
+      "source_sha256": "c6b1e51659a5711176d0fa577c4aeb88fe6cb8501252863f44dc1dc020a41ae1"
+    },
+    {
+      "name": "supplier-consent",
+      "file": "validators/receivable_market.ak",
+      "test": "receivable_market.reject_unsigned_supplier",
+      "killed": true,
+      "source_sha256": "9f9836c16bffe250695d20a9f0fc7a7cea5bfba9a14b7ea4846b329e96934d9b"
+    },
+    {
+      "name": "pool-quote",
+      "file": "validators/receivable_pool.ak",
+      "test": "receivable_pool.reject_fabricated_quote",
+      "killed": true,
+      "source_sha256": "988678e9479fb733dc1b0541b0fd45865f7c139ee358acca9c0dc01ccf78c755"
+    },
+    {
+      "name": "allocation-conservation",
+      "file": "lib/receivable_v2.ak",
+      "test": "receivable_v2.allocation_conserves_cash",
+      "killed": true,
+      "source_sha256": "c6b1e51659a5711176d0fa577c4aeb88fe6cb8501252863f44dc1dc020a41ae1"
+    },
+    {
+      "name": "expiry-maturity",
+      "file": "validators/receivable_recovery.ak",
+      "test": "receivable_recovery.reject_expiry_before_maturity",
+      "killed": true,
+      "source_sha256": "ab40aff24626910e96b2633f799c9340eedae55a634c7881ea3d3a1ebdac3c02"
+    }
+  ],
+  "baseline": {
+    "total": 152,
+    "passed": 152,
+    "failed": 0,
+    "kind": {
+      "unit": 147,
+      "property": 5
+    }
+  },
+  "deployable_sources_unchanged": true
+}

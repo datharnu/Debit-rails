@@ -44,3 +44,9 @@
 - Added a recorded two-pool frontend walkthrough, independent browser receipt verification, current-state lookup and connected-wallet operator controls with pending-attempt recovery.
 - Added a separate expiry-recovery validator and SDK action; confirmed the 40,000-unit dedicated reserve refund on Preprod without changing existing validator hashes.
 - Added web typechecking to CI and kept Phases 3/4 and proposed DAO/vesting integrations labeled as unbuilt roadmap.
+
+## Submission evidence audit
+
+- Made the hosted v2 entry point and the v1/v2/recovery deployment map explicit; corrected stale property-count and local-only wording.
+- Added a disjoint measured-results table, signed Preprod size/fee/redeemer-budget read-back, and the confirmed shared-capacity race in the README.
+- Added five isolated security mutation checks and a tested read-only redeemer route for reproducing ledger costs. Kept funded auction, DAO disputes and vesting as unimplemented scope.

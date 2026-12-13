@@ -3,7 +3,7 @@ import { preprodProvider } from "../off-chain/src/preprod-provider.mjs";
 const hash = "[a-f0-9]{64}";
 const readPath = new RegExp(
   "^(genesis|blocks/latest|epochs/latest/parameters|txs/" + hash +
-  "(/utxos)?|addresses/addr_test1[a-z0-9]+/utxos(/[a-f0-9]{56,120})?)$",
+  "(/(utxos|redeemers))?|addresses/addr_test1[a-z0-9]+/utxos(/[a-f0-9]{56,120})?)$",
 );
 const writePaths = new Set(["utils/txs/evaluate/utxos", "tx/submit"]);
 

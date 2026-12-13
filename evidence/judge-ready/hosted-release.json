@@ -1,0 +1,16 @@
+{
+  "url": "https://invoice-flow-odunayo.vercel.app/shared-financing",
+  "deployed_commit": "05317dac5a52465eaa0656dd26030e5d3e4d66c4",
+  "deployment_status": "success",
+  "direct_route_http_status": 200,
+  "browser_title": "Two pools, one invoice \u00b7 InvoiceFlow",
+  "browser_ledger_verification": {
+    "settlements": 6,
+    "lp_redemptions": 15,
+    "concurrency_verified": true,
+    "open_pool_loans": 0,
+    "open_financed_invoices": 0
+  },
+  "mobile_validation": "../mobile-ui/validation.json",
+  "scope": "Hosted recorded evidence walkthrough and separate operator controls. Real extension signing and browser provisioning of a fresh two-pool fixture remain unexercised."
+}

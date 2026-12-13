@@ -99,3 +99,15 @@ pool-costs file="evidence/milestone-2/costs.json":
 # Run selected security mutations in disposable source copies.
 mutation-check:
     python3 scripts/check-security-mutations.py
+
+# Separately versioned Settings snapshot extension; submits testnet transactions.
+settings-snapshot-preprod: build-on-chain
+    cd off-chain && npm run --silent bundle-blueprint && node --import tsx src/settings-snapshot-preprod.ts
+
+# Independent, read-only verification of the Settings snapshot extension.
+verify-settings-snapshot file="evidence/library-extension/settings-preprod.jsonl":
+    cd off-chain && node --import tsx src/settings-snapshot-verify.ts "{{absolute_path(file)}}"
+
+# Confirmed signed sizes, fees and redeemer budgets for this extension.
+settings-snapshot-costs file="evidence/library-extension/settings-preprod.jsonl":
+    cd off-chain && node --import tsx src/settings-snapshot-costs.ts "{{absolute_path(file)}}"

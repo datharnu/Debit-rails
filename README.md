@@ -16,8 +16,9 @@ Built by **Emmanuel Olagbemisoye, solo builder**, for Build DeFi on Cardano. Thi
 | v1 — original guided demo and compatibility path | `invoice_book` + `liquidity`; one active loan per pool | Cardano Preprod; [extension-free guided demo](https://invoice-flow-odunayo.vercel.app/#demo). `/status` and `/verify-receipts` report this original deployment | [Four lifecycle receipts](evidence/preprod/receipts.jsonl); `just verify-receipts evidence/preprod/receipts.jsonl` |
 | v2 direct lenders — milestone-one accounting/validator baseline | `receivable`; lender wallets fund directly | Cardano Preprod; SDK/CLI evidence, not the guided homepage demo | [Three outcomes and concurrency journal](evidence/v2/preprod.jsonl); `just v2-verify-receipts` |
 | Recovery version — separate tested extension | `receivable_recovery`; unfunded-expiry reserve refund | Separate Preprod deployment; [40,000-unit refund](https://preprod.cardanoscan.io/transaction/336c42135203674e62402b2462680f587b786946a285a2be75c26d91ec34f6fd) | [Recovery journal](evidence/judge-ready/expiry-preprod.jsonl), [verification](evidence/judge-ready/expiry-verification.json); `just verify-expiry` |
+| Settings snapshot — separate extension | `receivable_market` + `receivable_snapshot_pool`; full applied credit record in each loan | Fresh Preprod deployment; SDK/CLI lifecycle. The primary walkthrough and operator controls retain the original pool ABI | [Completed journal](evidence/library-extension/settings-preprod.jsonl); `just verify-settings-snapshot`, `just settings-snapshot-costs` |
 
-All paths are testnet-only. Existing deployments keep their immutable validators. Old invoices cannot gain the recovery action. Capital moves from an idle v1 pool only through lender-authorized redemption and a new deposit; no automatic migration is claimed. [Policies and addresses](JUDGES.md) · [Versioned protocol specification](spec/receivable-v2.md)
+All paths are testnet-only. Existing deployments keep their immutable validators. An [isolated rebuild comparison](evidence/library-extension/validator-compatibility.json) found all 27 existing compiled entries unchanged. Old invoices cannot gain the recovery action. Capital moves from an idle v1 pool only through lender-authorized redemption and a new deposit; no automatic migration is claimed. [Policies and addresses](JUDGES.md) · [Versioned protocol specification](spec/receivable-v2.md)
 
 ## Primary v2 result
 
@@ -51,9 +52,10 @@ Current Aiken groups below are **disjoint**, not cumulative milestone totals. Ev
 | v2 accounting + direct-lender validator | 22 | 2 | 24 | 1,000 |
 | v2 market + pool validators | 46 | 0 additional | 46 | Reuse the accounting properties |
 | Separate recovery validator | 31 | 0 additional | 31 | — |
-| **Current full suite** | **147** | **5** | **152** | **2,500** |
+| Separate Settings-snapshot pool extension | 23 | 0 additional | 23 | — |
+| **Current full suite** | **170** | **5** | **175** | **2,500** |
 
-The historical cumulative checkpoints were 75 tests after direct financing, 121 after market pools and 152 after recovery. They must not be added together. These are test instances across versioned validators, not a count of unique invariants; recovery includes retained market regressions. Earlier v1-only records retain their counts for those commits. [Fresh per-module measurement](evidence/judge-ready/measured-tests.json) · [Historical checkpoints](JUDGES.md)
+The historical cumulative checkpoints were 75 tests after direct financing, 121 after market pools and 152 after recovery. They must not be added together. These are test instances across versioned validators, not a count of unique invariants; recovery and snapshot versions include retained validator regressions. Earlier v1-only records retain their counts for those commits. [Current per-module measurement](evidence/library-extension/measured-tests.json) · [Historical checkpoints](JUDGES.md)
 
 | Additional model/reference coverage | Measured cases |
 | --- | ---: |
@@ -85,7 +87,7 @@ Run `just pool-costs` to independently read and compare the recorded ledger valu
 
 ## Security evidence and limits
 
-Markers authenticate invoice and pool states. Partner Draw redeemers, supplier consent, cash debits, holdback backing, exact continuations and invoice-bound payout tags are independently checked on-chain. Settlement and collection cannot pay a pool claim twice. Five selected source mutations were tested in isolated copies, leaving deployable sources unchanged:
+Markers authenticate invoice and pool states. Partner Draw redeemers, supplier consent, cash debits, holdback backing, exact continuations and invoice-bound payout tags are independently checked on-chain. Settlement and collection cannot pay a pool claim twice. Six selected source mutations were tested in isolated copies, leaving deployable sources unchanged:
 
 | Weakened rule | Test that caught it |
 | --- | --- |
@@ -94,8 +96,9 @@ Markers authenticate invoice and pool states. Partner Draw redeemers, supplier c
 | Accept an inflated pool quote | `receivable_pool.reject_fabricated_quote` |
 | Replace cumulative allocation with independent floors | `receivable_v2.allocation_conserves_cash` |
 | Permit expiry before maturity | `receivable_recovery.reject_expiry_before_maturity` |
+| Weaken exact snapshot continuation to cash equality | `receivable_snapshot_pool.reject_forged_parameter_snapshot` |
 
-All five selected mutants were caught. This is a bounded mutation sample, not exhaustive mutation coverage or an audit. [Mutation report](evidence/judge-ready/security-mutations.json) · [Reproduction script](scripts/check-security-mutations.py)
+All six selected mutants were caught. This is a bounded mutation sample, not exhaustive mutation coverage or an audit. [Current mutation report](evidence/library-extension/security-mutations.json) · [Reproduction script](scripts/check-security-mutations.py)
 
 [Four tampered pool receipt records](evidence/milestone-2/receipt-negative-checks.json) and [six direct-lender receipt tamper cases](evidence/v2/validation.json) were rejected by read-only verification. Validator attack tests, receipt tampering, transaction-building refusals and node-submitted rejections are distinct evidence categories. A complete public malicious-transaction replay campaign is not claimed. [Security controls](SECURITY.md) · [Threat model](THREAT_MODEL.md) · [Operational limits](LIMITS.md)
 
@@ -104,6 +107,22 @@ The recovery extension returns dedicated reserve to the buyer only after an unpa
 ## Tools and reproducibility
 
 The repository was generated by **cardano-init**. The Aiken blueprint remains the on-chain/off-chain component seam. Pinned **ContractsLibrary v0.2.0** supplies authenticated Settings, delayed proposal/apply, credential authorization and freeze-authority registration. DAO adjudication and vesting are not integrated. [Exact library call sites and provenance](RUBRIC_MAP.md) · [Licenses](PROVENANCE.md)
+
+### Confirmed Settings snapshot proof
+
+The original market pools already read authenticated current credit Settings. The separate `receivable_snapshot_pool` additionally records the full applied parameter record in each loan. A real library proposal changes the per-pool principal cap from 800,000 to 300,000 and origination from 100 to 200 basis points. Before activation, pool A draws 500,000 under the old record. After the 240,000 ms application delay (measured from the proposal validity upper bound), a 500,000-unit new draw is refused by the builder and pool B draws 300,000 under the new record. Pool A retains its original terms through collection. Both pools redeem to zero cash/shares and no open loans.
+
+[Propose](https://preprod.cardanoscan.io/transaction/aae7ea795ed4fd1cca7010a42ae9fcf139f045944701e664108da20386b7067b) · [Old draw](https://preprod.cardanoscan.io/transaction/8238d96942f5427d3b76e90d5aef22c24044fb4f10716a24e680adfda675e095) · [Apply](https://preprod.cardanoscan.io/transaction/c33358e0d26baa1ba594cd23be36ea5f0b537abde34341492534146d6fa361f9) · [New draw](https://preprod.cardanoscan.io/transaction/08815fd4e43397a945204634a79094e4047697656c2593962466cf4899f8d8a8) · [Independent verification](evidence/library-extension/settings-preprod-verification.json) · [Four read-only tamper rejections](evidence/library-extension/settings-receipt-negative-checks.json)
+
+| Separate extension action | Signed bytes | Fee (tADA) | Memory | Steps |
+| --- | ---: | ---: | ---: | ---: |
+| Settings launch | 3,401 | 0.315385 | 122,737 | 44,845,068 |
+| Settings propose | 3,538 | 0.322875 | 135,537 | 54,880,575 |
+| Old-parameter draw | 1,897 | 0.654766 | 1,999,072 | 696,756,309 |
+| Settings apply | 3,449 | 0.317800 | 122,500 | 49,246,204 |
+| New-parameter draw | 1,982 | 0.673729 | 2,183,351 | 758,581,561 |
+
+[All ten measured actions](evidence/library-extension/settings-ledger-costs.json) include settlement, collection and redemption. These are observed signed ledger costs, not maximum-size benchmarks. The fixture uses one controlled credential across roles and a separately minted test denomination. The corrected local early-apply test requires actual validator evaluation. The original Preprod early-apply attempt was a builder interval refusal, as recorded by the journal correction; its before/after activation proof uses confirmed Settings and draw lineage. The cap failure is a builder refusal. None is a submitted node rejection. DAO remains **not built**, and vesting is skipped. The [source audit](evidence/library-extension/source-audit.json) distinguishes availability from integration.
 
 Use Node 22, Aiken 1.1.24, just and Yaci DevKit 0.12.0:
 
@@ -121,9 +140,11 @@ just pool-verify-receipts
 just verify-expiry
 just v2-verify-receipts
 just pool-costs
+just verify-settings-snapshot
+just settings-snapshot-costs
 ```
 
-The [CI workflow](.github/workflows/check.yml) runs the strict Yaci gate, 500-sample properties, mutation checks, chain-proxy route checks, web typechecking and production build. Public Preprod replay/verification and interactive browser checks run outside CI. [Passing protocol release gate](https://github.com/datharnu/Debit-rails/actions/runs/49113088876) · [Judge evidence](JUDGES.md)
+The [CI workflow](.github/workflows/check.yml) runs the strict Yaci gate, 500-sample properties, mutation checks, chain-proxy route checks, web typechecking and production build. Public Preprod replay/verification and interactive browser checks run outside CI. [Previous release gate, before the snapshot extension](https://github.com/datharnu/Debit-rails/actions/runs/49117809842) · [Current local/public release checks](evidence/library-extension/validation.json) · [Judge evidence](JUDGES.md)
 
 The hosted `/shared-financing` route is published and mobile-corrected. [Hosted verification record](evidence/judge-ready/hosted-release.json). For local reproduction, run `just frontend` and open that route on loopback. Connected-wallet controls retain pending hashes across reloads, but real extension signing through that new panel has not been rehearsed. The fresh extension-free guided homepage flow remains v1. [Hosting](HOSTING.md) · [Judge guide](JUDGE_WALKTHROUGH.md)
 
@@ -133,4 +154,4 @@ The proposed first users are a distributor, repeat suppliers and a financing par
 
 The next proposed protocol build is a **funded auction**: actual bid escrow, lowest rate first, a fixed tie-break, bounded fills and expiry refunds, followed by accounting tests and a confirmed replay. The separate `stretch/reverse-auction` prototype is not integrated into the submission core.
 
-ContractsLibrary DAO disputes require voter eligibility, conflicts, quorum, deadline, fallback and exact fund effects before implementation. Vesting remains a proposed extension for an agreed staged-release use. ERP imports, collection partners, insurance, queued redemptions and secondary participations remain clearly unbuilt roadmap. [Scope and limits](LIMITS.md)
+ContractsLibrary DAO disputes remain **not built** under the cut rule; [the bounded bond design](spec/contracts-library-extension.md) has no end-to-end court receipts. Vesting is skipped because this release has no agreed staged-release obligation. Further adversarial transaction campaigns, maximum-size measurements, buyer/portfolio exposure controls, invoice evidence and attestations, refinancing, ERP/accounting imports, collections, insurance, portfolio vaults, tranches and participations are **not built in this assignment**. [Scope and limits](LIMITS.md)

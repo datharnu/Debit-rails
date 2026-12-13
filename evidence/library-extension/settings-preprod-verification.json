@@ -1,0 +1,15 @@
+{
+  "bookPolicy": "7fa4b0ab644201f1e69993159c77fa6b6749c9f138a01d4f3cc67c57",
+  "pools": [
+    "757ed423cca33900da264e82d2cd8cd86d4857fccb7b4de8fb3b5fbd",
+    "eeb15247b9bcc4b12ed010e02fe7e53f1dcd40e16db7d7f07b69e9dd"
+  ],
+  "applyAfter": 1797173655000,
+  "proposedValuesInactive": true,
+  "activatedValuesAppliedToNewDraw": true,
+  "existingSnapshotUnchanged": true,
+  "settled": true,
+  "redemptions": 2,
+  "openLoans": 0,
+  "referenceLineageCheck": "Required exact proposed/applied Settings reference lineage and proposal/apply validity metadata."
+}

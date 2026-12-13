@@ -1,0 +1,15 @@
+{
+  "bookPolicy": "2a7ca7473b80b1790b3f91593a0bbc66c98bfe3f0efccde04788b9e3",
+  "pools": [
+    "55d1f3e5205a26bb24b75f2cdb559db06fb285bc0449315748629f9f",
+    "e8326fbfeb3889f2fe102e02e9e979c8d1b5de328d90e769e3989af3"
+  ],
+  "applyAfter": 1797176353000,
+  "proposedValuesInactive": true,
+  "activatedValuesAppliedToNewDraw": true,
+  "existingSnapshotUnchanged": true,
+  "settled": true,
+  "redemptions": 2,
+  "openLoans": 0,
+  "referenceLineageCheck": "Checks provider reference-input metadata when exposed; local provider may omit it. Validator authenticates the pinned Settings NFT."
+}

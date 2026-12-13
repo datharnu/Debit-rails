@@ -1,0 +1,10 @@
+{
+  "category": "read-only receipt tampering; no transactions submitted",
+  "positiveBaselinePassed": true,
+  "rejected": [
+    "old fee changed",
+    "new cap changed",
+    "application delay changed",
+    "pool policy changed"
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "scope": "Separate ContractsLibrary Settings snapshot extension; original deployments remain immutable.",
+  "release_gate": {
+    "command": "just verify",
+    "status": "passed",
+    "aikenTests": 175,
+    "offChainTests": 25,
+    "offChainFiles": 12,
+    "freshLedgerSkippedTests": 0,
+    "offChainDurationSeconds": 1353.96
+  },
+  "aiken": {
+    "tests": 175,
+    "unit": 170,
+    "properties": 5,
+    "samplesPerProperty": 500,
+    "measurement": "measured-tests.json"
+  },
+  "mutation": {
+    "command": "just mutation-check",
+    "selectedMutants": 6,
+    "caught": 6,
+    "scope": "sampled, not exhaustive",
+    "report": "security-mutations.json"
+  },
+  "focused_corrected_lifecycle": {
+    "status": "passed",
+    "tests": 1,
+    "durationSeconds": 76.321,
+    "includes": "Actual slot-valid early-apply evaluation refusal, both Settings snapshots, settlement, two redemptions, independent read-back."
+  },
+  "preprod": {
+    "positiveReadBack": "settings-preprod-verification.json",
+    "signedLedgerCosts": "settings-ledger-costs.json",
+    "receiptTampering": "settings-receipt-negative-checks.json",
+    "earlyApplyOriginalAttempt": "Builder refusal; corrected explicitly in the journal, not validator or node rejection.",
+    "redemptions": 2,
+    "openLoans": 0
+  },
+  "compatibility": {
+    "compiledEntriesUnchanged": 27,
+    "report": "validator-compatibility.json",
+    "publicReadOnlyCommandsPassed": [
+      "just verify-receipts evidence/preprod/receipts.jsonl",
+      "just v2-verify-receipts",
+      "just pool-verify-receipts",
+      "just verify-expiry",
+      "just pool-costs"
+    ]
+  },
+  "otherChecksPassed": [
+    "SDK typecheck",
+    "web typecheck",
+    "production frontend build",
+    "chain proxy route tests"
+  ],
+  "resolvedFailures": [
+    "Initial release invocation omitted installed Yaci launcher from PATH; corrected environment.",
+    "Strict integration caught an empty-slot negative interval: 24 passed, one new test failed. Corrected helper uses an eight-second interval, requires EVALUATION_FAILED and retains unsigned transaction; focused lifecycle then passed."
+  ],
+  "notBuilt": [
+    "DAO bond court: cut rule applied; specification only and no partial imports",
+    "Vesting: skipped because no genuine staged-release requirement",
+    "Funded auction and the remaining financial-product roadmap"
+  ],
+  "notExercised": [
+    "Maximum-size 32-claim transaction benchmark",
+    "Independent governance or real invoice evidence",
+    "Fresh snapshot-pool lifecycle through a browser wallet extension"
+  ],
+  "secretScan": {
+    "tool": "gitleaks dir with explicit project configuration",
+    "releaseCandidateFiles": 36,
+    "status": "passed",
+    "note": "Only exact public actor hashes derived from their recorded addresses are allowlisted in their evidence files."
+  }
+}

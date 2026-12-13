@@ -42,3 +42,15 @@ Reproduction:
 Observed during development: the larger proposal output required 1,784,340 lovelace, above the 1,500,000 default. This amount depends on datum size and protocol parameters; it is not a universal minimum. Expected: automatic sizing, a preflight error stating the required amount, or prominent guidance to supply sufficient minimum ADA for future proposals.
 
 Workaround: launch these credit Settings with 4,000,000 test lovelace and preserve that coin in the authenticated continuation. Suggested regression: test a larger current-plus-proposed datum with the default and with an explicitly sufficient amount; verify value preservation on apply.
+
+## 4. Demeter configuration: a purported Preprod port returned Preview genesis
+
+**Draft only; not posted.** Target: Demeter support/documentation. Environment: InvoiceFlow's recorded clean-checkout run on macOS with Node 22.23.4, MeshJS 2.0.1 and Aiken 1.1.24. See the historical observation in [JUDGES.md](../JUDGES.md#clean-checkout-result). The earlier configured authenticated port returned `network_magic: 2`; the Preprod signing guard requires `1` and stopped before signing. The current standard Preprod endpoint now passes that check. This does not establish that the current endpoint is wrong, or that the original misrouting was a provider defect rather than configuration.
+
+Reproduction for the affected port owner:
+1. Keep its API credential private and record the selected network/port in the provider dashboard.
+2. Request `/genesis` through that authenticated Blockfrost port using the same server-side configuration as the dApp.
+3. Compare actual `network_magic` with the dashboard's stated network before deriving slot times or signing.
+4. Retest the standard documented Preprod port separately.
+
+Expected: a Preprod-labeled configuration returns magic 1, or documents the different network clearly. Historical actual: the configured port returned magic 2. A credential-free reproducer cannot address the affected private port; the owner should supply sanitized request IDs and support-visible port identity privately, without wallet keys or bearer credentials in an issue. Workaround: explicit Preprod provider configuration plus a real genesis guard. No funded transaction was sent by the rejected run.

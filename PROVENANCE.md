@@ -43,3 +43,9 @@ InvoiceFlow's contributions comprise the registry and acceptance semantics, cred
 | Hosted services | Vercel serves the frontend and functions. Demeter provides the Blockfrost-compatible Preprod API. The optional faucet calls the Upstash Redis HTTP API for counters. These are hosted services and their API client requests are authored in this repository. |
 
 The npm dependency graph and package versions are recorded in `off-chain/package-lock.json`. Third-party license notices ship in the package distributions.
+
+## Settings snapshot extension
+
+`receivable_snapshot_pool` derives from InvoiceFlow's own pool validator; its new loan field records the authenticated `credit.Parameters` used at draw. The versioned types, SDK encoding/decoding, replay and independent receipt verifier are new application work. Settings mint/propose/apply validators and encoders remain pinned ContractsLibrary v0.2.0, Apache-2.0. [Source inventory and hashes](evidence/library-extension/source-audit.json) · [Call sites](RUBRIC_MAP.md#settings-snapshot-extension-call-site-map).
+
+DAO proposal, stake, vote, effects and vesting source were read for feasibility only. No DAO or vesting implementation is incorporated or claimed. The [bounded DAO specification](spec/contracts-library-extension.md) is unbuilt roadmap. Upstream feedback remains [unposted drafts](docs/upstream-issue-drafts.md).

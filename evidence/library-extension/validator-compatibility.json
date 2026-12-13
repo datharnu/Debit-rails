@@ -1,0 +1,11 @@
+{
+  "baselineCommit": "822cf305d85d841c7c90869c71e2c3ebff27ee5c",
+  "method": "Build existing committed Aiken source in an isolated archive using pinned cached dependencies; compare every compiled validator entry with the extension build.",
+  "compared": 27,
+  "changed": [],
+  "newEntries": [
+    "receivable_snapshot_pool.receivable_snapshot_pool.mint",
+    "receivable_snapshot_pool.receivable_snapshot_pool.spend",
+    "receivable_snapshot_pool.receivable_snapshot_pool.else"
+  ]
+}

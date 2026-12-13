@@ -1,0 +1,130 @@
+{
+  "status": "Source audit; availability is not integration evidence.",
+  "pinned_version": "0.2.0",
+  "license": "Apache-2.0",
+  "aiken_files": [
+    {
+      "path": "lib/contracts_library/settings/utils.ak",
+      "sha256": "8941d9ff3dae530d572d1d5052493cd46f2d73d4981e112d066aaa073acc4eee"
+    },
+    {
+      "path": "lib/contracts_library/settings/types.ak",
+      "sha256": "bcf596a0699e46d39c9f2f7037f2e606b32a43c6aa637973bc58466a1cc84602"
+    },
+    {
+      "path": "lib/contracts_library/authorization.ak",
+      "sha256": "87b8b5cedc6745ffc39b3add33bf401f3449e0e3ddc908d5d60ec06e51738cdc"
+    },
+    {
+      "path": "lib/contracts_library/withdraw_zero.ak",
+      "sha256": "590dcafac10379c3d76f346a13e8e25b278765c7418d858c994dbbb0dc0b9b25"
+    },
+    {
+      "path": "lib/contracts_library/dao/types.ak",
+      "sha256": "299a51f6748ac91c841fea2971e907e98d6beddc9e157cfa4005c1a92f543496"
+    },
+    {
+      "path": "lib/contracts_library/dao/stake/mint.ak",
+      "sha256": "8760a73ba584f58b2dc2d4d3ea4ddcf023f79748b89ae2696c9f6dec99b01f4c"
+    },
+    {
+      "path": "lib/contracts_library/dao/stake/spend.ak",
+      "sha256": "889764bac1f65c45e0f865b815dc9f6d6f6a09766b8d6fff75102ba9f1562715"
+    },
+    {
+      "path": "lib/contracts_library/dao/proposal/mint.ak",
+      "sha256": "6eaac54d2d3ab955701d9db390db7b160120aeeb56a278190190ac2afbd1a23d"
+    },
+    {
+      "path": "lib/contracts_library/dao/proposal/spend.ak",
+      "sha256": "8ca518540ca5b9dd71bf5fd90ffabd843c4bb5ddd7bfe7fc5ffc1cc6665c167a"
+    },
+    {
+      "path": "lib/contracts_library/dao/proposal/effect.ak",
+      "sha256": "c5a640c03f7d2321d37469a20913bef3cd085a83cd0afac2a13741cee9d5f346"
+    },
+    {
+      "path": "lib/contracts_library/dao/proposal/winner.ak",
+      "sha256": "613ab0766b5708a30d524c65e4ee09c7f3e205d35b09ad7d0bffd3e84d8f8648"
+    },
+    {
+      "path": "lib/contracts_library/dao/vote/mint.ak",
+      "sha256": "f509f1f6235a8f39ba99674cfa38df7e400439b17fa7e4de695bea6e05e2eef5"
+    },
+    {
+      "path": "lib/contracts_library/dao/vote/spend.ak",
+      "sha256": "2485c36574ceb55ec7a312db4b938739b199133ff1b6234f630a0911eed3b921"
+    },
+    {
+      "path": "lib/contracts_library/vesting/types.ak",
+      "sha256": "7f39837d3a8c6d6a0063c465b1246435411d9fad670e11785d69c22477b19c67"
+    },
+    {
+      "path": "lib/contracts_library/vesting/linear.ak",
+      "sha256": "385e355195cc77ffa67241f7db64b2c9c31788b78c876eae7a7608300647b64e"
+    }
+  ],
+  "meshjs_files": [
+    {
+      "path": "src/index.ts",
+      "sha256": "0e238a4e72b04246aa895477491dc591fc6128f1a1ac516bdbf6134feffbca23"
+    },
+    {
+      "path": "src/settings/settings.ts",
+      "sha256": "8005bbb32cb83a3efaa54a673640acb79d3095423d070b446ec3a91f53df09e2"
+    },
+    {
+      "path": "src/dao/types.ts",
+      "sha256": "88949e77ac77e3569c82864836b97a95af09818c93096f92cfc869bb715762cc"
+    },
+    {
+      "path": "src/dao/stake.ts",
+      "sha256": "ea7daec223cea732a76528b6e3c26234416c5c4ff0cbf790d1bdd8875ce75298"
+    },
+    {
+      "path": "src/dao/proposal.ts",
+      "sha256": "43b222cc153e043270c84c2ae8ae8c26ff26d0a50803dcb763e71fb03081d4a9"
+    },
+    {
+      "path": "src/dao/vote.ts",
+      "sha256": "cf2a1fe114761674ed18cb2035b20fcb2e40167f929e3168fbb3804fbaebfe98"
+    },
+    {
+      "path": "src/dao/effect.ts",
+      "sha256": "7816770c69a2b7d173aab0d760535850ca2b08666a43781ec5876f0870f3774a"
+    },
+    {
+      "path": "src/vesting/vesting.ts",
+      "sha256": "c050bff265a7885bc8e1fc5aa30fb5052d08e5c3587901320406971433fce1c8"
+    },
+    {
+      "path": "src/withdraw_zero.ts",
+      "sha256": "b8800e5ed9b942d4f24d0c4b9ffcfd443e84c5ce3cf1d1a77607ad79a1960ffd"
+    },
+    {
+      "path": "src/authorization.ts",
+      "sha256": "4a01bf28fe2088ee41565feba60e08b4e6f887c4bf16a387b1de8ae8346e7e96"
+    }
+  ],
+  "aiken_components": [
+    "authorization",
+    "dao",
+    "event_triggered",
+    "settings",
+    "smart_wallet",
+    "upgradeability",
+    "vesting",
+    "withdraw_zero"
+  ],
+  "dao_findings": [
+    "A native asset, not lovelace, is required for stake positions.",
+    "Proposal creation consumes a stake position and derives its token name from that outpoint.",
+    "Proposal result hashes are accepted from the mint redeemer; the application must enforce options.",
+    "Winning effect credentials must be registered for withdrawal-zero before the poll.",
+    "am_i_the_winner only establishes some poll named the effect; application must bind exact poll, escrow and payout.",
+    "Strict positive winner at or above execute threshold; ties have no winner.",
+    "DAO Settings script hashes must not change while positions/proposals/votes depend on them.",
+    "Permissionless proposal transitions do not preserve surplus ADA ownership; only fund their minimum necessary ADA."
+  ],
+  "vesting_decision": "Not integrated: current point-in-time settlement has no established staged-release obligation."
+}

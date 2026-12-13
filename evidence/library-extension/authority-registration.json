@@ -1,0 +1,22 @@
+{
+  "scope": "Historical Preprod registration, not a new DAO integration",
+  "transaction": "94545042689925c89e81816ecfb115aced361361fae06127e60223c836751ff4",
+  "blockHeight": 5519555,
+  "depositLovelace": "2000000",
+  "expectedAuthorityScriptHash": "9c9da73f2ea83309dedfed62046363196f2b05d31f21f7e6cc7134ac",
+  "method": "Derive authority script from the public buyer credential in the snapshot deployment using the pinned blueprint; require a matching certificate-purpose redeemer and a confirmed valid contract.",
+  "redeemers": [
+    {
+      "tx_index": 0,
+      "purpose": "cert",
+      "script_hash": "9c9da73f2ea83309dedfed62046363196f2b05d31f21f7e6cc7134ac",
+      "redeemer_data_hash": "923918e403bf43c34b4ef6b48eb2ee04babed17320d8d1b9ff9ad086e86f44ec",
+      "datum_hash": "923918e403bf43c34b4ef6b48eb2ee04babed17320d8d1b9ff9ad086e86f44ec",
+      "unit_mem": "12981",
+      "unit_steps": "3668664",
+      "fee": "1014"
+    }
+  ],
+  "aggregateStakeCertCount": 0,
+  "note": "The aggregate count is not the evidence for this Conway certificate; the cert-purpose redeemer identifies the executed script."
+}

@@ -22,6 +22,7 @@ import {
 } from "@meshsdk/core";
 import type {
   ConStr,
+  Data,
   NetworkInput,
   PlutusScriptInput,
   TxWallet,
@@ -35,8 +36,12 @@ import {
   LANGUAGE_VERSION,
 } from "./contract.js";
 import type { GiftCardProvider, SeedUtxo, SettingsRef } from "./contract.js";
-import { authorityScript, decodePricingRecord } from "./liquidity.js";
-import { price } from "./economics.js";
+import {
+  authorityScript,
+  decodePricingRecord,
+  pricingData,
+} from "./liquidity.js";
+import { price, type Pricing } from "./economics.js";
 import {
   addClaim,
   settleReceivable,
@@ -57,7 +62,11 @@ export type MarketPoolState = {
   available: bigint;
   shares: bigint;
   positions: { key: string; shares: bigint }[];
-  loan: { invoice: string; claim: FinancingClaim } | null;
+  loan: {
+    invoice: string;
+    claim: FinancingClaim;
+    appliedParameters?: Pricing;
+  } | null;
   frozen: boolean;
 };
 type Raw = {
@@ -102,6 +111,9 @@ export class ReceivablePool {
     readonly deployment: MarketPoolDeployment,
     readonly provider: GiftCardProvider,
     network: NetworkInput,
+    readonly validator:
+      | "receivable_pool.mint"
+      | "receivable_snapshot_pool.mint" = "receivable_pool.mint",
   ) {
     if (networkConfig(network).networkId !== 0)
       throw new Error("Market pool requires a test network.");
@@ -109,7 +121,7 @@ export class ReceivablePool {
     const d = deployment;
     this.script = {
       code: applyParamsToScript(
-        findValidator(bundledBlueprint, "receivable_pool.mint"),
+        findValidator(bundledBlueprint, validator),
         [
           outputReference(d.seed.txHash, d.seed.outputIndex),
           ...[
@@ -158,7 +170,20 @@ export class ReceivablePool {
         key: p.fields[0].bytes,
         shares: BigInt(p.fields[1].int),
       })),
-      loan: l ? { invoice: l[0].bytes, claim: decodeClaim(l[1]) } : null,
+      loan: l
+        ? {
+            invoice: l[0].bytes,
+            claim: decodeClaim(l[1]),
+            ...(this.validator === "receivable_snapshot_pool.mint"
+              ? {
+                  appliedParameters: decodePricingRecord({
+                    constructor: 0,
+                    fields: [l[2]],
+                  } as unknown as ConStr),
+                }
+              : {}),
+          }
+        : null,
       frozen: Number(frozen.constructor) === 1,
     };
   }
@@ -169,7 +194,22 @@ export class ReceivablePool {
     };
     if (s.available) value[this.currency] = s.available;
     const loan = s.loan
-      ? mConStr0([mConStr0([s.loan.invoice, claimData(s.loan.claim)])])
+      ? mConStr0([
+          mConStr0([
+            s.loan.invoice,
+            claimData(s.loan.claim),
+            ...(this.validator === "receivable_snapshot_pool.mint"
+              ? [
+                  (
+                    pricingData(s.loan.appliedParameters!) as {
+                      alternative: number;
+                      fields: Data[];
+                    }
+                  ).fields[0],
+                ]
+              : []),
+          ]),
+        ])
       : mConStr1([]);
     return output({
       address: this.address,
@@ -381,7 +421,13 @@ export class ReceivablePool {
           {
             ...state,
             available: state.available - principal,
-            loan: { invoice: id, claim },
+            loan: {
+              invoice: id,
+              claim,
+              ...(this.validator === "receivable_snapshot_pool.mint"
+                ? { appliedParameters: pricing }
+                : {}),
+            },
           },
           coin(pool) + 500000n,
         ),

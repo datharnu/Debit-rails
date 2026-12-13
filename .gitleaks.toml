@@ -7,3 +7,10 @@ condition = "AND"
 regexTarget = "secret"
 paths = ['''(?:^|/)evidence/milestone-2/devnet\.jsonl$''', '''(?:^|/)evidence/milestone-2/fee-payer-regression\.jsonl$''', '''(?:^|/)evidence/milestone-2/preprod\.jsonl$''', '''(?:^|/)off-chain/web/shared-evidence\.json$''']
 regexes = ['''^(?:110748733196bb7c7a3f7fa58d10759b7e23ffed43dc58e6f11e11fa|1e263aa6fa2dc6d93b333617544d9d130ab62bb24585b31b3b4e5ac8|32900894db63041145803b9e9a2d5e488d1343a6214e3835fc7e26a1|4ea263d03ce40231ce64e4a9ef5ad85bd7cd18de333d5fb5fd28c672|4fd1cd64ffb25a89f9e485d3956f7cebe0b19257e24203ea24dd228b|580fd2e2e334ca888ad2856ee2d7054c7be6ab1f0fef85a188ee4baa|5c05a6afc5339876a9a5f0d2eb4d96501b5c16a86e6390308ef11471|5ee80bffdec4df779ae2c2f168a5a60f0d0812abf1b5e6725ab85b02|6a26a4d22f6590ead2e5e117845e67e0453aefef9ae0fea109c660d2|724b183772aeb0ad5fb8dc718cc1e378c51f00c1c5af2db9e5f089a0|7c231ac5c3d47e79cd80981581e160cbe44987537ef392f9d7775f0a|91a575eaa638cb14bd3bfbe64d2badd2c7978f02ece031b24a5216fe|9c832b0d8ec17c7907a3c9b1773c3bfa191239c33f57aa9d152336c9|a181e6e0017a567221fe6e2dc641872d6d34af03ba7cbcbe5215ba99|a3adf5c4a724b439a605538fbf808e8d7fe5edb03bd3757ad1a1b3bb|a902c8f0074812c39c0e3a99c1e4adaeac1b302e0683ef471dbaa671|cbed27b9330961698d31a13bc64cf65cc0a71d7ef995fb8a0314ce9d|e272ef4ec48d9e75ccca86b8f4e930e323ce120e41ed16729d55b15c|ed862f15c69d26e24841e4db3bfc81ada8db70e413df039f505d1898|fa1efaa8f8b41b93ff0b081a383a51f1d4172b18fab5b664983855f1)$''']
+
+[[allowlists]]
+description = "Public actor payment-key hashes derived from snapshot replay addresses"
+condition = "AND"
+regexTarget = "secret"
+paths = ['''(?:^|/)evidence/library-extension/(?:settings-(?:devnet|preprod)\.jsonl|secret-scan-review\.json)$''']
+regexes = ['''^(?:2561ce4603d0448f6d07d1f2f45ee4972b69715c59779553616e60de|fe459ea814f6ceaf2d94e0c47a86dcfabe8173c807d2006ef943f882|7ddd4d8061d70c8869b1423f1643cf3597bcf35175db8717a92d94eb|91c83af0d6983ada8d526afe0b24df3d526999fb783dd47216808d88|4586f15d0f9122e94215881b35f5a4a20220697b86d90ccf137c6f24|9c832b0d8ec17c7907a3c9b1773c3bfa191239c33f57aa9d152336c9)$''']

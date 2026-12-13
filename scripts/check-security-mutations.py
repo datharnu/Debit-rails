@@ -15,6 +15,7 @@ MUTANTS = [
     ("supplier-consent", "validators/receivable_market.ak", "expect list.has(tx.extra_signatories, terms.supplier)", "expect bytearray.length(terms.supplier) == 28", "receivable_market", "reject_unsigned_supplier"),
     ("pool-quote", "validators/receivable_pool.ak", "claim.lender_due == quote.lender_due", "claim.lender_due >= quote.lender_due", "receivable_pool", "reject_fabricated_quote"),
     ("allocation-conservation", "lib/receivable_v2.ak", "let target = cash * next / total", "let target = cash * due / total", "receivable_v2", "allocation_conserves_cash"),
+    ("settings-snapshot-continuation", "validators/receivable_snapshot_pool.ak", "actual == state", "actual.available == state.available", "receivable_snapshot_pool", "reject_forged_parameter_snapshot"),
     ("expiry-maturity", "validators/receivable_recovery.ak", "expect interval.is_entirely_after(tx.validity_range, terms.due)", "expect terms.due > 0", "receivable_recovery", "reject_expiry_before_maturity"),
 ]
 
@@ -39,7 +40,7 @@ def check(directory, match=None):
     return result.returncode, data
 
 def main():
-    report = {"scope": "Five selected source mutants; not exhaustive mutation coverage, an audit, or node-submitted attack transactions.", "seed": SEED, "max_success": 500, "mutants": []}
+    report = {"scope": "Six selected source mutants; not exhaustive mutation coverage, an audit, or node-submitted attack transactions.", "seed": SEED, "max_success": 500, "mutants": []}
     hashes = {name: hashlib.sha256((SOURCE / name).read_bytes()).hexdigest() for _, name, *_ in MUTANTS}
     with tempfile.TemporaryDirectory(prefix="invoiceflow-mutations-") as temporary:
         baseline = Path(temporary) / "baseline"

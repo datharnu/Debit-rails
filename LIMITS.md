@@ -7,3 +7,15 @@
 - **Administration.** A registered stake script and arbiter signature freeze new draws and deposits. Repayment, close and eligible withdrawals remain available. A deployment admin can resume. The replay uses the buyer wallet for admin, treasury and arbiter and as a second depositor in three fixtures. A pilot needs separate operating keys, managed recovery and independent underwriting.
 - **Costs and capacity.** Wallets supply test ADA for fees, collateral and minimum outputs. Registry markers and terminal invoice datums stay locked. The arbiter registration deposit remains locked. The replay uses one daily interest period for speed. No observed production fee, liquidity, audit or profitability data.
 - **Stretch gate.** The reverse auction is designed and prototyped on the separate `stretch/reverse-auction` branch. The submitted core uses the utilization-based pool rate. Auction integration requires an authenticated live pool datum reference input, on-chain reserve-rate calculation, funded bids, and a Preprod replay. Dispute adjudication, tranches, and yield views remain roadmap.
+
+- **V2 direct financing.** The new receivable validator supports direct lender
+  signatures and per-invoice capacity. The published lifecycle uses two lender
+  credentials controlled by the test runner. Milestone 2 supplies a separately deployed market pool; existing v1 capital moves through lender-authorized idle redemption and a new deposit.
+  The 32-claim accounting bound has no maximum-size ledger proof yet. An expired
+  unfunded invoice cannot close, so its minimum ADA and any contributed reserve
+  can remain locked. See [v2 specification](spec/receivable-v2.md).
+
+- **Market pool scope.** The new market pools share each invoice's aggregate capacity, while each pool retains its own exposure cap and one active loan. A draw consumes both outputs. Draws serialize per invoice and per pool; separate invoices backed by separate pools can proceed concurrently. Collection references a terminal invoice and consumes its tagged pool receipt before LP redemptions resume. The proof uses two pools and controlled test wallets. Maximum-size 32-claim transactions remain unmeasured. Reference scripts retain test ADA in runner-controlled outputs; operators must preserve their availability.
+
+- **Recovery version.** `receivable_recovery` refunds the dedicated reserve to the buyer after expiry only for an unfunded, unpaid invoice. The terminal marker and minimum ADA remain. No early cancellation, contributor ownership claim or migration of an old invoice is added. The original deployed validators retain their expiry limitation.
+- **Judge interface.** `/shared-financing` is a recorded, synthetic testnet walkthrough with optional live ledger verification. Operator controls require a connected authorized wallet and a matching public deployment. The published pools have no remaining cash or shares. Pending transactions are never cleared just because a provider is slow. Browser extension signing for the new controls has not been exercised with a real user wallet.

@@ -1,0 +1,12 @@
+{
+  "network": "cardano-preprod",
+  "setup_only_recovery": true,
+  "observations": [
+    "An initial combined publication exceeded the transaction size limit; publish reference scripts separately.",
+    "Explicit reference-script sizes differed from ledger encoding; resolve sizes through the provider.",
+    "A publication build reused spent fee inputs from the wallet view. Confirmed historical outputs identified the preceding publication as their consumer.",
+    "Setup recovery rederived marker-bound contracts and checked both pools were empty before reusing them.",
+    "Replay fee selection now fetches provider UTxOs and excludes every input spent by confirmed replay transactions."
+  ],
+  "scope": "No duplicate financed invoice was created during setup recovery. Interrupted financed scenarios require state inspection before restart."
+}

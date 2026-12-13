@@ -1,0 +1,9 @@
+{
+  "policy": "e25a59a4223392ce42394d404037be10bb582223d89499515a8f4992",
+  "marker": "de7f5bb1f010d6b96c462159bd78cf14a4e164b05e6db4905a4b416176f078f0",
+  "refund": "336c42135203674e62402b2462680f587b786946a285a2be75c26d91ec34f6fd",
+  "reserveRefund": "40000",
+  "terminal": true,
+  "unfunded": true,
+  "beneficiaryVerified": true
+}

@@ -23,7 +23,7 @@ check() {
 }
 
 docs() {
-  if grep -Ein '(^|[^[:alnum:]_])(todo|pending|placeholder(s)?)([^[:alnum:]_]|$)' README.md JUDGES.md LIMITS.md; then
+  if grep -Ein '(^|[^[:alnum:]_])(todo|fixme|tbd|placeholder(s)?)([^[:alnum:]_]|$)' README.md JUDGES.md LIMITS.md JUDGE_WALKTHROUGH.md; then
     return 1
   else
     [ "$?" -eq 1 ]

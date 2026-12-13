@@ -1,0 +1,70 @@
+{
+  "aiken": {
+    "total": 152,
+    "unit": 147,
+    "properties": 5,
+    "max_success": 500,
+    "failed": 0,
+    "warnings": 0
+  },
+  "offline": {
+    "files": 6,
+    "tests": 19,
+    "passed": true,
+    "compiled_parity_cases": 229
+  },
+  "build": {
+    "library": true,
+    "web_typecheck": true,
+    "frontend_production": true,
+    "old_validator_bytes_preserved": true
+  },
+  "preprod_expiry": {
+    "policy": "e25a59a4223392ce42394d404037be10bb582223d89499515a8f4992",
+    "marker": "de7f5bb1f010d6b96c462159bd78cf14a4e164b05e6db4905a4b416176f078f0",
+    "refund": "336c42135203674e62402b2462680f587b786946a285a2be75c26d91ec34f6fd",
+    "reserveRefund": "40000",
+    "terminal": true,
+    "unfunded": true,
+    "beneficiaryVerified": true
+  },
+  "browser": {
+    "mobile_width": 390,
+    "no_horizontal_overflow": true,
+    "scenarios": [
+      "full",
+      "partial",
+      "default"
+    ],
+    "live_verification": {
+      "settlements": 6,
+      "lp_redemptions": 15,
+      "open_pool_loans": 0,
+      "open_financed_invoices": 0
+    },
+    "pending_recovery": {
+      "confirmed_hash_survived_reload_and_cleared_after_check": true,
+      "unconfirmed_hash_blocks_new_build": true,
+      "no_transactions_signed_in_rehearsal": true
+    }
+  },
+  "not_exercised": [
+    "Real extension signing through the new operator panel",
+    "Fresh two-pool deployment from the browser",
+    "Hosted deployment of these changes"
+  ],
+  "roadmap_not_built": [
+    "ERP imports",
+    "Collection partners",
+    "Insurance",
+    "Queued redemptions",
+    "Secondary participations",
+    "DAO disputes",
+    "Vesting release"
+  ],
+  "walkthrough": {
+    "file": "walkthrough.mp4",
+    "seconds": 204.299033,
+    "narration": false
+  }
+}

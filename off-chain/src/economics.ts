@@ -29,11 +29,14 @@ export function price(
   start: number,
   dueAt: number,
   p: Pricing,
+  options: { partial?: boolean } = {},
 ): Quote {
   if (
     p.paused ||
     principal <= 0n ||
-    principal !== (face * p.advanceBps) / B ||
+    (options.partial
+      ? principal > (face * p.advanceBps) / B
+      : principal !== (face * p.advanceBps) / B) ||
     principal > cash ||
     principal > p.exposureCap
   )

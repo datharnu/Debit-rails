@@ -29,3 +29,7 @@ The browser smoke test reads the public receipt. It does not request faucet fund
 Run `just frontend` locally with your Preprod read credential or set `JUDGE_URL` to the hosted app. With Playwright installed, run `node off-chain/e2e/judge-browser.mjs`. Set `PLAYWRIGHT_MODULE` to its absolute module path if installed externally. Set `CHROME_PATH` to an installed Chrome executable or install Chromium through Playwright. The test covers extension-free wallet creation, persistence on reload, role navigation, network status and verification of real Preprod outputs.
 
 With the hosted faucet enabled and funded, set `JUDGE_FUNDED_E2E=1` to run the funded browser lifecycle. It consumes one faucet allowance and submits Preprod-only transactions.
+
+## Two-pool evidence and controls
+
+`/shared-financing` opens the recorded two-pool Preprod walkthrough, live receipt verification and separate connected-wallet controls. The Vercel rewrite serves the app on direct navigation. This view uses public deployment data; it never includes the replay wallet keys. The recorded pools are empty. Phases 3/4, DAO disputes and vesting remain roadmap. See [the judge guide](JUDGE_WALKTHROUGH.md) for the rehearsal, pending-attempt recovery and known limits.

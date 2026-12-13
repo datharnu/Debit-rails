@@ -1,0 +1,52 @@
+{
+  "aiken": {
+    "total": 121,
+    "unit": 116,
+    "properties": 5,
+    "samples_per_property": 500,
+    "failed": 0,
+    "warnings": 0,
+    "checks": 2616
+  },
+  "compiled_parity_cases": 229,
+  "partial_pricing_tests": 3,
+  "devnet": {
+    "full_lifecycle_passed": true,
+    "settlements_verified": 6,
+    "lp_redemptions_verified": 15,
+    "fresh_fee_payer_regression_passed": true
+  },
+  "build": "passed",
+  "preprod": {
+    "status": "verified complete",
+    "settlements": 6,
+    "lp_redemptions": 15,
+    "concurrency_verified": true,
+    "open_pool_loans": 0,
+    "open_financed_invoices": 0,
+    "remaining_pool_cash": 0,
+    "remaining_lp_shares": 0
+  },
+  "collection_robustness_test": "passed",
+  "frontend_build": "passed; existing dependency and bundle-size warnings",
+  "original_direct_v2_preprod_verification": "passed; three settlements, race, parallel draws and zero open financed invoices",
+  "offchain_gate": {
+    "files": 10,
+    "tests": 23,
+    "failed": 0,
+    "duration_seconds": 1287.14,
+    "supplemental_collection_robustness_tests": 1,
+    "integration_files_exercised": [
+      "contract.integration.test.ts",
+      "invoice.integration.test.ts",
+      "receivable.integration.test.ts",
+      "pool.integration.test.ts",
+      "core.integration.test.ts"
+    ]
+  },
+  "negative_receipt_checks": {
+    "rejected": 4,
+    "record": "receipt-negative-checks.json"
+  },
+  "compiled_validators_unchanged_after_authorization_tests": true
+}

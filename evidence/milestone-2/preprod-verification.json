@@ -1,0 +1,93 @@
+{
+  "bookPolicy": "9fa1b27de525465300d64a1711b75e0ed35ac0e63f8e6aed881dc0b7",
+  "pools": [
+    "e01ee4c85d298c7b9bfff6ff3b0c77959f9a1ba593599192ade65bfa",
+    "d7065daeb66905c68f58b6f2e1b8d5f957b269d71f8c2b810182ca56"
+  ],
+  "draws": [
+    {
+      "tx": "31975b2bc94b0dddb193c475f808b02b4dbc90869281e848cbed1e79426624e6",
+      "pool": "e01ee4c85d298c7b9bfff6ff3b0c77959f9a1ba593599192ade65bfa",
+      "principal": "500000",
+      "marker": "25208eaf619e99e019eb4d346fab26acbf75840ea2aa7f8b70234e43182a4fa0"
+    },
+    {
+      "tx": "a4c4ac56caf7939da0893613896d12228bcf8dfd265df1345c774df7f4353afe",
+      "pool": "d7065daeb66905c68f58b6f2e1b8d5f957b269d71f8c2b810182ca56",
+      "principal": "300000",
+      "marker": "25208eaf619e99e019eb4d346fab26acbf75840ea2aa7f8b70234e43182a4fa0"
+    },
+    {
+      "tx": "f78b22ca3bfac882f1033a9a26066d18a40c4d0e8de05fd99cc95992b1c7a4e8",
+      "pool": "e01ee4c85d298c7b9bfff6ff3b0c77959f9a1ba593599192ade65bfa",
+      "principal": "500000",
+      "marker": "e7f54f715ad246a74f4381a5873fe2b4c681fb2f6934e5f26aeb8ab4bfbe37ae"
+    },
+    {
+      "tx": "d6c32efcc676fb88d76c3cf173139e1addeef999aecf914d77c42416e8517dcf",
+      "pool": "d7065daeb66905c68f58b6f2e1b8d5f957b269d71f8c2b810182ca56",
+      "principal": "300000",
+      "marker": "e7f54f715ad246a74f4381a5873fe2b4c681fb2f6934e5f26aeb8ab4bfbe37ae"
+    },
+    {
+      "tx": "2fd912e4328b4709e721448afdee94e7625373a4ff72ff7b445ac05222646fdf",
+      "pool": "e01ee4c85d298c7b9bfff6ff3b0c77959f9a1ba593599192ade65bfa",
+      "principal": "500000",
+      "marker": "d92485787bfa4b285aabc8b531124d23456f0598fdb3d88f63b74c647c0205d9"
+    },
+    {
+      "tx": "3ac856b10f9088cf7401a02558d3cb6e8012adb82c06b009064ed83012eb5d17",
+      "pool": "d7065daeb66905c68f58b6f2e1b8d5f957b269d71f8c2b810182ca56",
+      "principal": "300000",
+      "marker": "d92485787bfa4b285aabc8b531124d23456f0598fdb3d88f63b74c647c0205d9"
+    }
+  ],
+  "settlements": [
+    {
+      "label": "full",
+      "close": "09b079d7e888b9f102a8d0fa696b5ace0fefc05f1d729bbd1038ce1c0a3e649a",
+      "paid": "1000000",
+      "lender": "800091",
+      "lenderLoss": "0"
+    },
+    {
+      "label": "partial",
+      "close": "5fc46cfa3130f3c96137d2df03b817c648a9a3475045e352616cbf2a4215bae6",
+      "paid": "600000",
+      "lender": "720000",
+      "lenderLoss": "80091"
+    },
+    {
+      "label": "default",
+      "close": "8205e73a6599343eb432e6a44328a75fef22c0cd5b153e7d7cc9283e252353d0",
+      "paid": "0",
+      "lender": "120000",
+      "lenderLoss": "680091"
+    },
+    {
+      "label": "race",
+      "close": "dfca4e9f8e094dd64d2dbdc154a6c9f50952522a9ad888fdda13980addfe9973",
+      "paid": "1000000",
+      "lender": "300028",
+      "lenderLoss": "0"
+    },
+    {
+      "label": "parallel-0",
+      "close": "3c111c93ef669e76b1a105815e72f2922ded24dcfe5c69a77ad9fce7dc646983",
+      "paid": "1000000",
+      "lender": "300028",
+      "lenderLoss": "0"
+    },
+    {
+      "label": "parallel-1",
+      "close": "df4581895c5deb590ae3395b3c756cb4d1365b7c608e86585ade32755d104ef5",
+      "paid": "1000000",
+      "lender": "300028",
+      "lenderLoss": "0"
+    }
+  ],
+  "redemptions": 15,
+  "concurrencyVerified": true,
+  "openPoolLoans": 0,
+  "openFinancedInvoices": 0
+}

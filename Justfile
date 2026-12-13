@@ -71,3 +71,23 @@ verify:
 
 done-check:
     @sh scripts/done-check.sh
+
+# Two direct lenders share one v2 payable. Uses configured Preprod test wallets.
+v2-preprod-replay: build-on-chain
+    cd off-chain && npm run --silent bundle-blueprint && node --import tsx src/receivable-preprod.ts
+
+# Read-only validation of full, short-payment and default v2 receipts.
+v2-verify-receipts file="evidence/v2/preprod.jsonl":
+    cd off-chain && node --import tsx src/receivable-verify.ts "{{absolute_path(file)}}"
+
+# Two authenticated pools share invoice capacity; submits test-wallet transactions.
+pool-preprod-replay: build-on-chain
+    cd off-chain && npm run --silent bundle-blueprint && node --import tsx src/pool-preprod.ts
+
+# Independently verify pool funding, settlement, collection and LP redemption.
+pool-verify-receipts file="evidence/milestone-2/preprod.jsonl":
+    cd off-chain && node --import tsx src/pool-verify.ts "{{absolute_path(file)}}"
+
+# Read-only expiry recovery evidence; this never changes the old deployments.
+verify-expiry file="evidence/judge-ready/expiry-preprod.jsonl":
+    cd off-chain && node --import tsx src/expiry-verify.ts "{{absolute_path(file)}}"

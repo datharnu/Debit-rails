@@ -1,0 +1,84 @@
+{
+  "policy": "6969f85d46364c4fdbfeb12573381fd64c400cab12988f6c179bca74",
+  "results": [
+    {
+      "scenario": "full",
+      "close": "80f7fafb74ac9519f59d37e29ab3e3065f0e34a720f9560819dfa24c7db1eaca",
+      "paid": "1000000",
+      "lender": "816000",
+      "supplier": "256000",
+      "fee": "8000",
+      "reserve": "40000",
+      "recourseLoss": "0",
+      "reserveLoss": "0",
+      "lenderLoss": "0",
+      "claims": [
+        {
+          "id": "11c69b8b86dca350d620acdae8b06e820f945881066bdf9ae4f36b9dafabef25",
+          "lender": "3a4565a43811abe3b1fc9e78920e6d861d81c76d5b32f706599f6c40",
+          "paid": "510000",
+          "loss": "0"
+        },
+        {
+          "id": "80130a13941881b4570501b2c3a6d6fec00958c24437d30275d7209d497fbb3f",
+          "lender": "9339b9e418bda2d554c34b29dd8ae5d9038229639458154f8c09d693",
+          "paid": "306000",
+          "loss": "0"
+        }
+      ]
+    },
+    {
+      "scenario": "partial",
+      "close": "f3cc2a8df5811a3458210be32c58e40fc5c63ae25ee0721f6fd91e065a01dc97",
+      "paid": "600000",
+      "lender": "720000",
+      "supplier": "0",
+      "fee": "0",
+      "reserve": "0",
+      "recourseLoss": "80000",
+      "reserveLoss": "40000",
+      "lenderLoss": "96000",
+      "claims": [
+        {
+          "id": "0a9b55b98cff14f3f544638603d419323f18e51691cb64154f349d4aa116b857",
+          "lender": "3a4565a43811abe3b1fc9e78920e6d861d81c76d5b32f706599f6c40",
+          "paid": "450000",
+          "loss": "60000"
+        },
+        {
+          "id": "4c11e12311d6e45d705824845ce09c411bb332debe0e2b4b0af6c9d8047b296f",
+          "lender": "9339b9e418bda2d554c34b29dd8ae5d9038229639458154f8c09d693",
+          "paid": "270000",
+          "loss": "36000"
+        }
+      ]
+    },
+    {
+      "scenario": "default",
+      "close": "cf6d74768d188f23c7e5260db3e293722fbf3b3659d81d867ac3f73571fe624d",
+      "paid": "0",
+      "lender": "120000",
+      "supplier": "0",
+      "fee": "0",
+      "reserve": "0",
+      "recourseLoss": "80000",
+      "reserveLoss": "40000",
+      "lenderLoss": "696000",
+      "claims": [
+        {
+          "id": "ede3917bc9f2ff610e0f1d44e67a36ab0b077c3cd4360993153ab8ea4c7e2da4",
+          "lender": "3a4565a43811abe3b1fc9e78920e6d861d81c76d5b32f706599f6c40",
+          "paid": "75000",
+          "loss": "435000"
+        },
+        {
+          "id": "90b6da6389b5f43406a1f81ed438751d81dfe582545af86215b27f4732220400",
+          "lender": "9339b9e418bda2d554c34b29dd8ae5d9038229639458154f8c09d693",
+          "paid": "45000",
+          "loss": "261000"
+        }
+      ]
+    }
+  ],
+  "tamperedReceiptsRejected": 6
+}

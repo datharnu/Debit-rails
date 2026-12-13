@@ -1,7 +1,7 @@
 {
   "name": "debit-rails-off-chain",
   "version": "0.0.0",
-  "description": "Off-chain GiftCard + contracts-library Settings bindings for debit-rails — importable as a library",
+  "description": "Off-chain GiftCard + contracts-library Settings bindings for debit-rails \u2014 importable as a library",
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -32,12 +32,14 @@
     "start": "tsx src/cli.ts",
     "pretest": "npm run bundle-blueprint",
     "test": "vitest run --no-file-parallelism --passWithNoTests",
-    "frontend": "vite web --host 127.0.0.1 --strictPort"
+    "frontend": "vite web --host 127.0.0.1 --strictPort",
+    "typecheck:web": "tsc -p tsconfig.web.json"
   },
   "dependencies": {
     "@contracts-library/meshjs": "0.2.0",
     "@meshsdk/core": "2.0.1",
     "@noble/hashes": "1.8.2",
+    "bip39": "^3.1.2",
     "dotenv": "^16.4.0"
   },
   "devDependencies": {
@@ -46,6 +48,7 @@
     "typescript": "^5.0.0",
     "vite": "5.4.21",
     "vite-plugin-node-polyfills": "0.24.0",
-    "vitest": "^2.0.0"
+    "vitest": "^2.0.0",
+    "xmlhttprequest-ts": "^1.0.1"
   }
 }

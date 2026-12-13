@@ -33,3 +33,38 @@ The submitted code and ContractsLibrary dependencies are **unaudited**. Passing 
 | Known risks | Buyer fraud and external duplicate assignments, admin/arbiter key compromise, malicious browser code or extensions, public datum privacy, provider outages/index lag, serialized pool contention, bounded registry/position capacity, and reserve depletion remain risks. TEST_USD has no issuer backing; conversion and legal enforceability are outside the prototype. See [THREAT_MODEL.md](THREAT_MODEL.md) and [LIMITS.md](LIMITS.md). |
 
 The operator reports using the replay supplier wallet for the hosted test faucet. Its public balance is recorded in [JUDGES.md](JUDGES.md). Dedicated faucet custody is still an operational separation task; the production mnemonic was not read or compared in this review.
+
+## Shared receivable financing, v2
+
+`receivable.ak` authenticates a seed-issued registry marker and buyer-scoped
+invoice markers. A draw preserves all existing claims and terms, requires both
+supplier and lender signatures, checks lifetime principal capacity, requires
+the tagged net supplier payout and retains the exact holdback. Repayment and
+reserve are backed in the one invoice output. Close pays each equal-ranking
+claim from the deterministic waterfall and makes the marker state terminal.
+
+New validator rejection cases cover unsigned parties, missing or paused Settings,
+excess capacity, changed face, missing or duplicate supplier payment, redirected
+marker, holdback removal, maturity bounds and registry mint authority. Generated
+allocation checks cover conservation and proportional error below one raw unit.
+A read-only verifier reconstructs outcomes and checks actual capital source
+debits. Six scenario/lender tampering cases were rejected against the Yaci ledger.
+[Evidence](evidence/v2/devnet-verification.json)
+
+The current v2 deployment is a testnet direct-lender path with external invoice
+authenticity and assignment assumptions. Registry uniqueness is scoped to one
+policy. The runner controls all test keys. Expired unfunded invoices and any
+pre-draw reserve can stay locked. Maximum-size 32-claim transactions have not
+been proved. [Complete boundaries](spec/receivable-v2.md)
+
+## Milestone two market pools
+
+The new market and pool scripts authenticate each other's marker inputs and Draw redeemers. The pool independently derives the partial-advance quote from authenticated credit Settings, checks denomination, exposure and available cash, and binds the beneficiary and claim ID to its own policy. The market enforces the shared invoice capacity and preserves all prior claims. Settlement cannot redirect pooled payouts to a wallet. Collection requires terminal invoice evidence, recomputes the exact allocation and consumes the tagged receipt with the pool marker. Tests reject fabricated quotes, currency swaps, missing partner redeemers, redirected or short receipts, repeat collection and LP exits during an active loan.
+
+One invoice output serializes its draws. A ledger race tests one winner and rejection of the rebuilt excess draw; two different invoice/pool pairs test concurrent success. These are testnet observations, without an audit or a maximum-capacity budget claim.
+
+## Unfunded expiry recovery
+
+The separately versioned recovery script appends Expire and preserves existing action encodings. It checks strict post-maturity validity, no claims, zero paid cash and an open invoice; it preserves the identity marker, terms and minimum ADA, and requires the exact invoice-tagged reserve payout to the configured buyer. Tests reject early expiry, redirection, underpayment, funded invoices and repeat expiry. The public receipt verifier independently checks input lineage, beneficiary, exact reserve amount, maturity and terminal backing. This does not patch deployed old scripts.
+
+Reference scripts must be excluded from wallet seed/fee selection. The restored public market reference is held at its script address rather than a normal payment address. Its test ADA is locked. An interrupted signed attempt remains guarded until confirmation, known consumption of a required input/collateral, or a separately verified expiry. Provider absence alone does not prove non-delivery.

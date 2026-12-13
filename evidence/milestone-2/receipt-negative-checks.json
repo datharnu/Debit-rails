@@ -1,0 +1,18 @@
+[
+  {
+    "label": "same pool presented twice",
+    "rejected": true
+  },
+  {
+    "label": "wrong settlement collection",
+    "rejected": true
+  },
+  {
+    "label": "duplicate LP redemption",
+    "rejected": true
+  },
+  {
+    "label": "wrong race input",
+    "rejected": true
+  }
+]

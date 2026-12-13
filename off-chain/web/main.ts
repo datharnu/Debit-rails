@@ -637,3 +637,9 @@ nextButton.addEventListener("click", async () => {
   }
 });
 renderStep();
+
+if (page === "/shared-financing") {
+  import("./shared-financing-view.js").then(({ mountSharedFinancing }) =>
+    mountSharedFinancing(provider, requirePreprod, () => wallet)
+  ).catch(() => { get("status").textContent = "The shared financing view could not load. Refresh to retry."; });
+}

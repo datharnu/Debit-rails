@@ -1,0 +1,11 @@
+{
+  "network": "cardano-preprod",
+  "abandoned": [
+    {
+      "acceptance": "b2185400d6a084fd1d2e67dce6ea220104ba11d07e6bf30ff0b60917c24a3507",
+      "reason": "Interrupted replay left accepted invoice past funding deadline. Read-only recovery check found zero claims, zero repayment and zero reserve. A fresh payable is used for the short-payment proof.",
+      "financedPrincipal": "0",
+      "recoveryAttempt": "recovery-1"
+    }
+  ]
+}

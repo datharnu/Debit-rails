@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "ESNext", "moduleResolution": "Bundler", "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "noEmit": true, "rootDir": ".", "declaration": false, "declarationMap": false
+  },
+  "include": ["web", "src"], "exclude": ["node_modules", "dist", "src/**/*.test.ts"]
+}

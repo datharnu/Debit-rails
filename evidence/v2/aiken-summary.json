@@ -1,0 +1,13 @@
+{
+  "seed": 2179323295,
+  "summary": {
+    "total": 75,
+    "passed": 75,
+    "failed": 0,
+    "kind": {
+      "unit": 70,
+      "property": 5
+    }
+  },
+  "command": "aiken check -D --max-success 500 on-chain"
+}

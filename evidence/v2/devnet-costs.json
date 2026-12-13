@@ -1,0 +1,256 @@
+{
+  "network": "local-yaci",
+  "note": "Unsigned CBOR sizes from Mesh BuiltTx. Fees and evaluated execution units are associated with confirmed local transactions. Preprod measurements require reading the public ledger.",
+  "actions": [
+    {
+      "stage": "full-accept",
+      "tx": "ca6aef293a5c235e6f6f99ba27970b5d3ce2c484afe4751a638c53bf50eb9748",
+      "unsignedBytes": 7844,
+      "fee": "564342",
+      "exUnits": {
+        "mem": "719101",
+        "steps": "245048998"
+      }
+    },
+    {
+      "stage": "full-reserve",
+      "tx": "cb989d321307dbd5d86e5c951ee5526005cce50b0b51509e46243acd2e094e10",
+      "unsignedBytes": 7565,
+      "fee": "522867",
+      "exUnits": {
+        "mem": "365923",
+        "steps": "122710137"
+      }
+    },
+    {
+      "stage": "full-draw-a",
+      "tx": "d989ebf342624c90b97f94b4923e7da4e9372cf319e9becef009fd1963217477",
+      "unsignedBytes": 8033,
+      "fee": "580517",
+      "exUnits": {
+        "mem": "757488",
+        "steps": "261702673"
+      }
+    },
+    {
+      "stage": "full-draw-b",
+      "tx": "4808f0557b10a8b587c57711206e4d7c123c5938308de2e71a832afb4768eff9",
+      "unsignedBytes": 8118,
+      "fee": "592040",
+      "exUnits": {
+        "mem": "851776",
+        "steps": "294192561"
+      }
+    },
+    {
+      "stage": "full-pay",
+      "tx": "c651f3cc5b57fed1dc8787afca590ba7f9ab4c15db3e2e4bd647b77ffce28443",
+      "unsignedBytes": 7743,
+      "fee": "537370",
+      "exUnits": {
+        "mem": "445822",
+        "steps": "151291952"
+      }
+    },
+    {
+      "stage": "full-close",
+      "tx": "80f7fafb74ac9519f59d37e29ab3e3065f0e34a720f9560819dfa24c7db1eaca",
+      "unsignedBytes": 8587,
+      "fee": "634178",
+      "exUnits": {
+        "mem": "1135715",
+        "steps": "426820140"
+      }
+    },
+    {
+      "stage": "partial-accept",
+      "tx": "983163aa35a14811884dd1274bc94f3f8929224936b94633cd24f38a23de0ba1",
+      "unsignedBytes": 7878,
+      "fee": "567348",
+      "exUnits": {
+        "mem": "736877",
+        "steps": "251770576"
+      }
+    },
+    {
+      "stage": "partial-reserve",
+      "tx": "3d6ff3dfc863580391fee5e1f4fcdd19c0426589a50e202ddc6987bb8eb0851b",
+      "unsignedBytes": 7565,
+      "fee": "522867",
+      "exUnits": {
+        "mem": "365923",
+        "steps": "122710137"
+      }
+    },
+    {
+      "stage": "partial-draw-a",
+      "tx": "c6a4fe58b3c008d821af8ef4ee4a9bb84b753c5cadd2722c96f89260116e69ba",
+      "unsignedBytes": 8033,
+      "fee": "580107",
+      "exUnits": {
+        "mem": "753594",
+        "steps": "259125196"
+      }
+    },
+    {
+      "stage": "partial-draw-b",
+      "tx": "921097d2515a977d5855c85f80f7a29254add5bbc974f53355b1eaca2f9543c1",
+      "unsignedBytes": 8118,
+      "fee": "592040",
+      "exUnits": {
+        "mem": "851776",
+        "steps": "294192561"
+      }
+    },
+    {
+      "stage": "partial-pay",
+      "tx": "19c955c79ebaec28b8af5b0a831f0da977f32cee148e4f249c74271794413307",
+      "unsignedBytes": 7743,
+      "fee": "537780",
+      "exUnits": {
+        "mem": "449716",
+        "steps": "153869429"
+      }
+    },
+    {
+      "stage": "partial-close",
+      "tx": "f3cc2a8df5811a3458210be32c58e40fc5c63ae25ee0721f6fd91e065a01dc97",
+      "unsignedBytes": 8025,
+      "fee": "587163",
+      "exUnits": {
+        "mem": "882380",
+        "steps": "320445724"
+      }
+    },
+    {
+      "stage": "default-accept",
+      "tx": "44e0352ef5c3ae02956f14541230826976d36df39b3c22d87c69b10e6fd6138b",
+      "unsignedBytes": 7912,
+      "fee": "569533",
+      "exUnits": {
+        "mem": "746865",
+        "steps": "253337200"
+      }
+    },
+    {
+      "stage": "default-reserve",
+      "tx": "e60f44066aacc7af38c6bf865a0e700afc99d3858b3d437cd6ba64b7925cfb60",
+      "unsignedBytes": 7565,
+      "fee": "523277",
+      "exUnits": {
+        "mem": "369817",
+        "steps": "125287614"
+      }
+    },
+    {
+      "stage": "default-draw-a",
+      "tx": "aa536c9f9cdfe42538130a3fead83f9766cdbea0f82e0f8a78ce6132e5eec9f9",
+      "unsignedBytes": 8069,
+      "fee": "582843",
+      "exUnits": {
+        "mem": "765502",
+        "steps": "265573951"
+      }
+    },
+    {
+      "stage": "default-draw-b",
+      "tx": "9c20dfa7f56c0ef239dccd04c8c598be6385faf332f5c99f397c23d0adff9abc",
+      "unsignedBytes": 8154,
+      "fee": "594366",
+      "exUnits": {
+        "mem": "859790",
+        "steps": "298063839"
+      }
+    },
+    {
+      "stage": "default-close",
+      "tx": "cf6d74768d188f23c7e5260db3e293722fbf3b3659d81d867ac3f73571fe624d",
+      "unsignedBytes": 8019,
+      "fee": "587309",
+      "exUnits": {
+        "mem": "886274",
+        "steps": "323023201"
+      }
+    },
+    {
+      "stage": "parallel-accept-0",
+      "tx": "7ad3f14851bda42af7857eafcc82bc74bda40979e717bca96af6aeb4174f282b",
+      "unsignedBytes": 7946,
+      "fee": "572129",
+      "exUnits": {
+        "mem": "760747",
+        "steps": "257481301"
+      }
+    },
+    {
+      "stage": "parallel-accept-1",
+      "tx": "113253d9ca6cd11d683af230c81f54826e7f970cc97854da3a66d9dda09241f6",
+      "unsignedBytes": 7980,
+      "fee": "574725",
+      "exUnits": {
+        "mem": "774629",
+        "steps": "261625402"
+      }
+    },
+    {
+      "stage": "parallel-draw-1",
+      "tx": "a74750930458a0d790fecd367829717839e0d106c4d7c648ef107eb43aaa33c9",
+      "unsignedBytes": 8112,
+      "fee": "581243",
+      "exUnits": {
+        "mem": "724234",
+        "steps": "250173029"
+      }
+    },
+    {
+      "stage": "parallel-draw-0",
+      "tx": "2c90c86d114f9c595bbbb4313aad7b8d9de3ce157de4e8c0c306b31398c8ae35",
+      "unsignedBytes": 8112,
+      "fee": "581243",
+      "exUnits": {
+        "mem": "724234",
+        "steps": "250173029"
+      }
+    },
+    {
+      "stage": "parallel-pay",
+      "tx": "74103581b2ae317986b4514e02205cc6471aafdbcb9f3e607e05d31ad5721cb7",
+      "unsignedBytes": 7656,
+      "fee": "531540",
+      "exUnits": {
+        "mem": "422116",
+        "steps": "142504800"
+      }
+    },
+    {
+      "stage": "parallel-close",
+      "tx": "c8eab84baafeb7d8dfa3635866fd7da0d6cf0badf8bd29379b2adc5a3b0b5f58",
+      "unsignedBytes": 8122,
+      "fee": "589760",
+      "exUnits": {
+        "mem": "861220",
+        "steps": "314208363"
+      }
+    },
+    {
+      "stage": "parallel-pay",
+      "tx": "7ef2b6a5870242fc82551b5ddaea875533ee61255ff7834dcfebab6ce98b793a",
+      "unsignedBytes": 7656,
+      "fee": "531951",
+      "exUnits": {
+        "mem": "426010",
+        "steps": "145082277"
+      }
+    },
+    {
+      "stage": "parallel-close",
+      "tx": "58b06f27e9b78ec34668a1e308a2b4705c4662c63a19129b34cecd6103492497",
+      "unsignedBytes": 8122,
+      "fee": "589350",
+      "exUnits": {
+        "mem": "857326",
+        "steps": "311630886"
+      }
+    }
+  ]
+}

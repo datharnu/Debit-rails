@@ -136,3 +136,26 @@ A dispute window, adjudication, tranches, and a yield view are also roadmap. [Sc
 For a live wallet run, select **Try the live demo** and follow the next action in the progress panel. The demo creates a wallet, requests test ADA, prepares the three roles, and guides you through lender redemption. Multiple Preprod confirmations make this flow longer than the three-minute walkthrough. [Faucet configuration and browser test](HOSTING.md)
 
 The full submission gate is `just done-check`. It requires four published Preprod receipts, including redemption, along with the strict local checks. [Acceptance commands](JUDGES.md)
+
+## Shared receivable financing, v2
+
+The experimental v2 SDK and replay finance one payable from two direct lenders
+under one capacity limit. Preprod receipts demonstrate full, partial and default
+settlement with per-lender payouts. `just v2-verify-receipts` recomputes the three
+waterfalls from confirmed outputs. [Judge evidence](JUDGES.md#phase-1-shared-receivable-financing) ·
+[Protocol and deployment limits](spec/receivable-v2.md)
+
+The milestone 2 market-pool SDK adds two authenticated pools funding the same
+invoice, on-chain utilization quotes, tagged settlement collection and LP
+redemption. The original deployed pools retain their own validators. Run
+`just pool-verify-receipts` to inspect the new public proof.
+[Pool architecture and limits](spec/receivable-v2.md#milestone-two-pool-integration) ·
+[Milestone 2 evidence](evidence/milestone-2/)
+
+## Judge walkthrough and recovery
+
+Open `/shared-financing` in the local frontend for the recorded two-pool lifecycle, all three repayment outcomes, current-state lookup, and independent Preprod verification. Connected-wallet controls use public deployment configuration and keep pending transaction hashes across reloads. The recorded deployment is empty; it supplies evidence, not wallets to spend from. [Three-minute judge guide](JUDGE_WALKTHROUGH.md)
+
+A separately versioned recovery validator has confirmed expiry of an unfunded invoice with an exact 40,000-unit buyer reserve refund. Run `just verify-expiry` to read and verify it. Existing immutable deployments keep their original expiry limitation. Minimum ADA and the identity marker remain locked.
+
+CI runs on-chain expiry refusal tests, 500-sample properties, domain/parity tests, Yaci integrations, web typechecking and the production build. Public Preprod replays/verifiers and interactive browser checks run outside CI. The new view and controls have local build and browser validation; repository changes do not automatically publish the hosted website.

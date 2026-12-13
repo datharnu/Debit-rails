@@ -1,0 +1,57 @@
+{
+  "aiken": {
+    "total": 75,
+    "passed": 75,
+    "failed": 0,
+    "kind": {
+      "unit": 70,
+      "property": 5
+    }
+  },
+  "offChainSuite": {
+    "tests": 19,
+    "passedOnInitialSuite": 18,
+    "failedOnInitialSuite": 1,
+    "failure": "Generated Aiken append test lacked its closing function brace.",
+    "correction": "Fixed generated syntax. All 15 offline tests then passed, including 192 Aiken/TypeScript parity vectors.",
+    "ledgerIntegrationTestsPassed": 4,
+    "suiteDurationSeconds": 871.2
+  },
+  "receiptTampering": {
+    "network": "local-yaci",
+    "validReceipts": 3,
+    "tamperedReceiptsRejected": 6
+  },
+  "simultaneousRaceRegression": {
+    "network": "local-yaci",
+    "passed": true,
+    "durationSeconds": 37.6,
+    "checks": [
+      "Both signed transactions submitted together",
+      "One claim reaches ledger capacity",
+      "Rebuilt losing draw exceeds residual capacity",
+      "Independent invoice draws confirm",
+      "Winning claim repaid and settled"
+    ]
+  },
+  "preprod": {
+    "lifecycleReceiptsVerified": 3,
+    "independentInvoicesConfirmed": 2,
+    "simultaneousRaceWinner": "31a26ee9cc742a54bacca895bb7014fccfa500c9248d7153a7d5aefd7f093baf",
+    "openFinancedInvoices": 0
+  },
+  "build": {
+    "library": true,
+    "frontend": true,
+    "frontendWarnings": "Existing dependency annotations and large bundle chunks."
+  },
+  "milestoneOne": {
+    "complete": true,
+    "compiledParityCases": 197,
+    "allocationCases": 160,
+    "claimAppendCases": 32,
+    "settlementCases": 3,
+    "exactCborCases": 2,
+    "focusedVitestTestsPassed": 6
+  }
+}

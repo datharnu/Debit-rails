@@ -19,3 +19,28 @@
 
 - Added a guided judge homepage, wallet chooser, transaction confirmation progress and responsive ledger layout.
 - Polished submission evidence, buyer acceptance incentives, the security roadmap, library composition references and local upstream issue drafts. Kept the reverse auction outside the submitted core.
+
+## 13 December 2026 — Phase 1 v2 financing
+
+- Added a buyer-scoped v2 registry and shared receivable capacity, direct lender
+  claims, repayment escrow and equal-ranking settlement with recourse and reserve.
+- Added Mesh builders, generated model comparisons and adversarial validator tests.
+- Added ledger replay coverage for competing draws and independent invoices, and
+  read-only receipt verification. Public proof status is in `spec/receivable-v2.md`.
+
+### Milestone one completion
+
+- Specified the versioned datum/redeemer field order and milestone exit checks.
+- Extended Aiken/TypeScript parity to all three worked settlements and exact
+  claim/capacity CBOR, bringing the compiled comparison suite to 197 cases.
+
+## 13 December 2026 — Milestone 2 market pools
+
+- Added separately versioned market and liquidity-pool validators, atomic partial advances under shared invoice capacity, on-chain pool quotes, authenticated settlement receipts and collection.
+- Added pool SDK/replays, independent receipt verification, LP redemption proofs, pricing parity and adversarial validator tests. Existing v1 and direct-lender deployments remain reproducible.
+
+## Judge readiness and expiry recovery
+
+- Added a recorded two-pool frontend walkthrough, independent browser receipt verification, current-state lookup and connected-wallet operator controls with pending-attempt recovery.
+- Added a separate expiry-recovery validator and SDK action; confirmed the 40,000-unit dedicated reserve refund on Preprod without changing existing validator hashes.
+- Added web typechecking to CI and kept Phases 3/4 and proposed DAO/vesting integrations labeled as unbuilt roadmap.

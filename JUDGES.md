@@ -157,3 +157,91 @@ On 13 December 2026 (Shanghai), all 45 unique README links opened in a fresh sig
 [Recorded author and committer timestamps](evidence/final-polish/commit-dates.json) for the refs inspected before the final-polish commit fall within 10 December 12:00 UTC–13 December 18:00 UTC. Timestamps do not prove when work was authored or resolve kickoff eligibility. [Published coding window](https://alwaystrue.io/hackathon). The latest inspected pushed UI commit, `0102f55`, has [successful CI](https://github.com/datharnu/Debit-rails/actions/runs/49034322889); that workflow runs `just verify` and the browser build, not the entire submission gate.
 
 The user identified the supplier wallet as the wallet used for the hosted faucet. Its local public address held **9,836.984050 tADA** at 2026-12-12 23:16:53 UTC on Preprod magic 1. [Read-only balance observation](evidence/final-polish/supplier-balance.json). The production secret was not retrieved or compared, so the hosted identity is based on that user report. This is a shared replay supplier wallet, not an isolated faucet wallet; separate it before production use. No real funds were spent for these checks.
+
+## Phase 1 shared receivable financing
+
+The v2 registry and receivable validator allow two direct lenders to fund one
+buyer-approved payable under one lifetime principal limit. Run `just build` and
+`just v2-verify-receipts` for a read-only check of the public manifest. The SDK
+entry point exports `ReceivableContract`; `just v2-preprod-replay` submits the
+test-wallet lifecycle. [Specification](spec/receivable-v2.md) ·
+[Public manifest](evidence/v2/preprod.jsonl) ·
+[Validation record](evidence/v2/validation.json)
+
+Amounts below are raw TEST_USD units. Loss includes unpaid contracted income.
+
+| Scenario | Lender A paid | Lender B paid | Aggregate claim loss | Settlement |
+| --- | ---: | ---: | ---: | --- |
+| full | 510000 | 306000 | 0 | [Transaction](https://preprod.cardanoscan.io/transaction/c5200d007452e0ebf818f44745fdeaa68ca01628a6a04c37b5b0bdd203901657) |
+| partial | 450000 | 270000 | 96000 | [Transaction](https://preprod.cardanoscan.io/transaction/2c789465a843cb1cab4df854767ba6285b0fcf74475838630b3bd845fdfc3c2e) |
+| default | 75000 | 45000 | 696000 | [Transaction](https://preprod.cardanoscan.io/transaction/b5c3c200f145e4c717123984aa26646b23830b459e63648d5cb12406115972bf) |
+
+The short-payment case consumes 80,000 of supplier holdback and 40,000 of reserve.
+It pays no protocol fee. The full-payment case returns 40,000 unused reserve to
+the buyer and pays the supplier 256,000 at close, in addition to the 720,000
+received at draw. The default case pays lenders only from holdback and reserve.
+
+The final Aiken run passed 75 tests, including five properties with 500 samples
+each. The off-chain suite initially passed 18 of 19 tests and exposed a missing
+brace in a generated parity test. After correction, all 15 offline tests passed,
+including 192 compiled Aiken comparisons. All four ledger integration tests
+passed. An additional focused concurrency run passed in 37.69 seconds and six
+tampered ledger receipts were rejected.
+
+The proof uses synthetic invoices, test assets and four payment credentials
+controlled by the runner. Lender B uses a second account under the financier's
+mnemonic. The v2 financing path accepts direct lender wallets. Integrating
+existing v1 pools requires a separate adapter. The ledger proof uses two lenders,
+while the 32-claim accounting bound still needs maximum-size transaction tests.
+Unfunded expired invoices have no cancellation transition, and reserve supplied
+to an invoice that never funds can remain locked. [Recovery record](evidence/v2/recovery.json)
+
+The Preprod simultaneous race confirmed one funded claim after both signed
+submissions were accepted by the endpoint. [Winning draw](https://preprod.cardanoscan.io/transaction/31a26ee9cc742a54bacca895bb7014fccfa500c9248d7153a7d5aefd7f093baf) ·
+[Settlement](https://preprod.cardanoscan.io/transaction/877cc09669116515a05de3baec8c6986c8cd0e88772ef0d3aa0ac4dd33414990).
+Two independent invoice draws also confirmed after concurrent submission.
+The read-only verifier checks both input lineages and scans for open financed
+invoices under this v2 deployment. [Verification output](evidence/v2/preprod-verification.jsonl)
+
+## Milestone 2: two pools, one receivable
+
+The new `receivable_market` and `receivable_pool` validators compose two independent liquidity pools with the shared invoice capacity. Existing v1 and direct-v2 script hashes remain unchanged. Both pools derive their own utilization quote from authenticated ContractsLibrary credit Settings; the invoice enforces the aggregate principal limit. Supplier consent, cash debit, holdback backing and both state continuations are atomic.
+
+The local Yaci proof covers full repayment, short payment, default, a simultaneous race for one invoice and two concurrent independent invoices. Its independent verifier checked six settlements and 15 LP redemptions, with zero remaining pool cash, shares or active loans. A separate fresh-fee-UTxO regression repeated the full-payment, race and independent-invoice paths. [Local verification](evidence/milestone-2/devnet-verification.json) · [Validation record](evidence/milestone-2/validation.json)
+
+Aiken passes 121 tests: 116 unit cases and five properties run with 500 samples each. The cross-language suite compiles 229 cases, including 32 new partial-advance quote comparisons; three focused pricing tests preserve the legacy exact-advance default. The shared invoice UTxO serializes that invoice's draws, and each pool permits one active loan. Separate invoice/pool pairs can proceed concurrently. No maximum-size 32-claim budget is claimed.
+
+Run `just pool-verify-receipts` to read the public Preprod journal. It checks invoice lineage, authentic pool cash debits, capacity, supplier proceeds, exact settlement allocations, receipt consumption, collection and LP redemption. It does not independently reconstruct historical quote time or establish a mainnet security audit. All invoices and assets are synthetic; the runner controls all four payment credentials. [Architecture](spec/receivable-v2.md#milestone-two-pool-integration)
+
+The final strict local off-chain gate passed 23 tests across 10 files in 1,287.14 seconds, including all five ledger integration files. A supplemental malformed-receipt collection test passed. Four tampered pool receipt records were rejected by independent verification. [Negative checks](evidence/milestone-2/receipt-negative-checks.json) · [Setup recovery observations](evidence/milestone-2/recovery.json)
+
+The milestone 2 Preprod deployment uses registry/market policy `9fa1b27de525465300d64a1711b75e0ed35ac0e63f8e6aed881dc0b7`.
+
+| Pool | Script policy | Address |
+| --- | --- | --- |
+| A | `e01ee4c85d298c7b9bfff6ff3b0c77959f9a1ba593599192ade65bfa` | `addr_test1wrspaexgt55cc7umllm07wcvw72elxsm5kf4nyvj4hn9h7sgy4wpk` |
+| B | `d7065daeb66905c68f58b6f2e1b8d5f957b269d71f8c2b810182ca56` | `addr_test1wrtsvhdwke5st350tzm09cdc6hu40vnf6u0cc2upqxpv54sg580yx` |
+
+All three two-pool Preprod cases completed through collection and full LP redemption. Raw TEST_USD claim payouts are:
+
+| Scenario | Pool A claim paid | Pool B claim paid | Close |
+| --- | ---: | ---: | --- |
+| full | 500063 | 300028 | [Transaction](https://preprod.cardanoscan.io/transaction/09b079d7e888b9f102a8d0fa696b5ace0fefc05f1d729bbd1038ce1c0a3e649a) |
+| partial | 450005 | 269995 | [Transaction](https://preprod.cardanoscan.io/transaction/5fc46cfa3130f3c96137d2df03b817c648a9a3475045e352616cbf2a4215bae6) |
+| default | 75000 | 45000 | [Transaction](https://preprod.cardanoscan.io/transaction/8205e73a6599343eb432e6a44328a75fef22c0cd5b153e7d7cc9283e252353d0) |
+
+[Public replay journal](evidence/milestone-2/preprod.jsonl) · [Independent verification](evidence/milestone-2/preprod-verification.json) · [Observed transaction costs](evidence/milestone-2/costs.json)
+
+The pool race confirmed one 300,000-unit draw from two simultaneous competing submissions; the rebuilt excess draw was rejected. [Winning draw](https://preprod.cardanoscan.io/transaction/60f59e05aa1349b51fc7f872f3b9bbb55b660ef549bdca49a76b8bb0e32b521c). Both independent invoice/pool draws confirmed: [A](https://preprod.cardanoscan.io/transaction/108e403106d05c5390682e3d4e34d637504e3b0b91164ce660ca8b4fe864f811), [B](https://preprod.cardanoscan.io/transaction/a0fc5a3f23e1e36b0aa944e95790826f67b53f06def233f52d8801a12913d485).
+
+Final independent Preprod verification passed six settlements and 15 distinct LP redemptions. Both pools have zero cash, zero shares and no active loan; the market has zero open financed invoices. Milestone 2 is complete for the documented testnet scope.
+
+## Judge-facing completion and recovery
+
+The local `/shared-financing` page presents the recorded two-pool lifecycle, all repayment outcomes, capacity, collection and redemption, and runs the independent ledger verifier in the browser. Its separate operator panel uses connected-wallet authorization and retains pending hashes across reloads. [Rehearsal and exact scope](JUDGE_WALKTHROUGH.md)
+
+A separately deployed recovery validator confirmed an unfunded-expiry refund of exactly 40,000 TEST_USD units to the buyer. [Refund transaction](https://preprod.cardanoscan.io/transaction/336c42135203674e62402b2462680f587b786946a285a2be75c26d91ec34f6fd). The terminal marker and minimum ADA remain; old deployments keep their original expiry restriction. Run `just verify-expiry` for the independent check. [Public recovery journal](evidence/judge-ready/expiry-preprod.jsonl) · [Verification](evidence/judge-ready/expiry-verification.json)
+
+A setup bookkeeping failure and overlapping wallet operations exposed reference and collateral selection hazards during this additional proof. The existing market reference was restored at its script address in [this transaction](https://preprod.cardanoscan.io/transaction/3cdf7bc43d0646f2bfde0bd8324ee81d76e15690ace1cd24f7fb416e8bc3f656). The refused reserve transaction's collateral was already consumed by that confirmed transaction; only after establishing that it could not land was the reserve rebuilt against the existing invoice. Its reserve was then refunded successfully, without a duplicate loan or invoice.
+
+The readiness pass passed 152 Aiken tests (147 units and five 500-sample properties), 19 focused offline tests including 229 compiled parity cases, library/web typechecks and the production frontend build. Existing validator bytes remain identical. Mobile browser verification checked six settlements and 15 LP redemptions with no open loans or financed invoices, and all three walkthrough scenarios were exercised without horizontal overflow at 390px. [Validation record](evidence/judge-ready/validation.json) · [Scanner finding review](evidence/judge-ready/secret-scan-review.json)

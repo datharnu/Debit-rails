@@ -15,6 +15,10 @@
     {
       "source": "/verify-receipts",
       "destination": "/index.html"
+    },
+    {
+      "source": "/shared-financing",
+      "destination": "/index.html"
     }
   ],
   "functions": {

@@ -19,33 +19,41 @@ export async function mountSharedFinancing(
   getWallet: () => BrowserWallet | MeshWallet | undefined,
 ) {
   document.getElementById("homepage")!.hidden = true;
+  document.body.classList.add("shared-route");
   document.title = "Two pools, one invoice · InvoiceFlow";
   const root = document.createElement("section");
   root.className = "shared-page";
   root.innerHTML = `
-    <a href="/">← InvoiceFlow</a>
-    <p class="label">MILESTONE 2 · RECORDED PREPROD RUN</p>
+    <a class="shared-back-link" href="/">← Back to InvoiceFlow</a>
+    <p class="label shared-eyebrow">CARDANO PREPROD · RECORDED WALKTHROUGH</p>
     <h1>Two pools.<br>One invoice limit.</h1>
-    <p class="lede">Follow a buyer-approved invoice from two advances through repayment, pool collection and lender redemption.</p>
-    <p class="notice">Recorded testnet transactions with synthetic invoices and controlled test wallets. This walkthrough sends no transactions. Connect a wallet for the separate operator controls below.</p>
+    <p class="lede">See two pools fund one invoice, then follow repayment back to lenders.</p>
+    <p class="shared-recorded-note"><span aria-hidden="true">○</span> Recorded testnet evidence · No wallet needed</p>
     <div class="scenario-tabs" role="group" aria-label="Repayment scenario">
-      <button data-scenario="full" aria-pressed="true">Full repayment</button>
-      <button data-scenario="partial" aria-pressed="false">Partial repayment</button>
-      <button data-scenario="default" aria-pressed="false">Buyer default</button>
+      <button data-scenario="full" aria-pressed="true" aria-label="Full repayment">Full<span class="scenario-long"> repayment</span></button>
+      <button data-scenario="partial" aria-pressed="false" aria-label="Partial repayment">Partial<span class="scenario-long"> repayment</span></button>
+      <button data-scenario="default" aria-pressed="false" aria-label="Buyer default"><span class="scenario-long">Buyer </span>default</button>
     </div>
+    <p id="shared-scenario-note" class="shared-scenario-note"></p>
     <div class="shared-grid">
-      <article class="action-sheet"><p class="label" id="shared-step-label"></p><h2 id="shared-step-title"></h2><p id="shared-step-detail"></p>
+      <article class="action-sheet shared-step" aria-labelledby="shared-step-title"><div class="shared-step-top"><p class="label" id="shared-step-label"></p><span class="shared-unit">TEST_USD units</span></div><div class="shared-step-track" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><h2 id="shared-step-title" tabindex="-1"></h2><p id="shared-step-detail"></p>
+        <p class="shared-capacity-label">Lifetime financing capacity</p>
         <div class="capacity-bar" role="meter" aria-label="Lifetime financing capacity" aria-valuemin="0" aria-valuemax="800000"><span></span></div>
         <p id="shared-capacity"></p><dl class="ledger" id="shared-amounts"></dl>
-        <div class="actions"><button class="secondary" id="shared-back">Previous</button><button id="shared-next">Next step</button></div>
+        <div class="actions shared-step-actions"><button class="secondary" id="shared-back">← Previous</button><button id="shared-next">Next step →</button></div>
         <a id="shared-tx" target="_blank" rel="noopener noreferrer">View confirmed transaction ↗</a>
       </article>
-      <aside class="action-sheet"><p class="label">FOLLOW THE MONEY</p><h2>Shared capacity, separate capital</h2>
-        <p>Pool A advances 500,000 units and pool B advances 300,000. Both transactions consume the same invoice state, so total principal cannot exceed its 800,000-unit lifetime limit.</p>
-        <p>The supplier receives 720,000 units immediately. Another 80,000 stays as holdback, alongside 40,000 of dedicated reserve.</p>
-        <p>Draws on this invoice serialize. Separate invoices backed by separate pools can proceed concurrently.</p>
-        <h3>Verify all six settlements</h3><p>Read the original ledger inputs and outputs, recompute allocations, and check collection and 15 distinct LP redemptions. No wallet required.</p>
-        <button id="shared-verify">Verify on Preprod</button><p id="shared-verification" role="status" aria-live="polite">Recorded evidence loaded. Live verification has not run in this session.</p>
+      <aside class="action-sheet shared-proof" aria-labelledby="shared-proof-title">
+        <p class="label">CHECK THE EVIDENCE</p><h2 id="shared-proof-title">Verify the recorded run</h2>
+        <p>Recompute payouts from confirmed Preprod transactions. This check sends no transactions.</p>
+        <div class="shared-proof-stats"><div><strong>6</strong><span>settlements</span></div><div><strong>15</strong><span>LP redemptions</span></div></div>
+        <button id="shared-verify">Verify on Preprod</button><p id="shared-verification" data-state="idle" role="status" aria-live="polite">Not checked in this session.</p>
+        <details class="shared-explanation"><summary>How the two pools share capacity</summary><div>
+          <p>Pool A advances 500,000 units and pool B advances 300,000. Each draw consumes the same invoice state, enforcing one 800,000-unit lifetime limit.</p>
+          <p>The supplier receives 720,000 units. Another 80,000 stays as holdback, alongside 40,000 of dedicated reserve.</p>
+          <p>Draws on this invoice serialize. Separate invoice and pool pairs can proceed concurrently.</p>
+          <p>These are synthetic invoices and controlled test wallets. The walkthrough replays recorded evidence; it does not create a new loan.</p>
+        </div></details>
       </aside>
     </div>
     <section class="how"><h2>What this demonstrates</h2><div class="explain">
@@ -164,12 +172,27 @@ export async function mountSharedFinancing(
       ],
     ] as const;
     const [title, detail, hash, used, amounts] = stages[step];
+    el("shared-scenario-note").textContent =
+      scenario === "full"
+        ? "Buyer repays 1,000,000 · No lender loss"
+        : scenario === "partial"
+          ? "Buyer repays 600,000 · Holdback and reserve absorb shortfall"
+          : "Buyer repays 0 · Lenders absorb the remaining loss";
+    root
+      .querySelectorAll<HTMLElement>(".shared-step-track span")
+      .forEach((item, index) => {
+        item.dataset.state =
+          index < step ? "complete" : index === step ? "current" : "upcoming";
+      });
     el("shared-step-label").textContent =
       `STEP ${step + 1} OF ${stages.length} · ${scenario.toUpperCase()}`;
     el("shared-step-title").textContent = title;
     el("shared-step-detail").textContent = detail;
-    el("shared-capacity").textContent =
-      `${number(used)} / 800,000 principal used · ${number(800000 - used)} remaining`;
+    const usedLabel = document.createElement("strong"),
+      remainingLabel = document.createElement("span");
+    usedLabel.textContent = `${number(used)} / 800,000 used`;
+    remainingLabel.textContent = `${number(800000 - used)} remaining`;
+    el("shared-capacity").replaceChildren(usedLabel, remainingLabel);
     const bar = root.querySelector<HTMLElement>(".capacity-bar")!;
     bar.setAttribute("aria-valuenow", String(used));
     bar.firstElementChild!.setAttribute("style", `width:${used / 8000}%`);
@@ -186,16 +209,20 @@ export async function mountSharedFinancing(
     );
     el<HTMLAnchorElement>("shared-tx").href = explorer(hash);
     el<HTMLButtonElement>("shared-back").disabled = step === 0;
-    el<HTMLButtonElement>("shared-next").disabled = step === stages.length - 1;
+    el<HTMLButtonElement>("shared-next").textContent =
+      step === stages.length - 1 ? "Restart ↺" : "Next step →";
   }
-  el("shared-back").onclick = () => {
-    step--;
+  function moveTo(next: number) {
+    step = next;
     render();
-  };
-  el("shared-next").onclick = () => {
-    step++;
-    render();
-  };
+    if (matchMedia("(max-width: 760px)").matches) {
+      const card = root.querySelector<HTMLElement>(".shared-step")!;
+      if (card.getBoundingClientRect().top < 0)
+        card.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+  }
+  el("shared-back").onclick = () => moveTo(Math.max(0, step - 1));
+  el("shared-next").onclick = () => moveTo(step === 6 ? 0 : step + 1);
   root.querySelectorAll<HTMLButtonElement>("[data-scenario]").forEach(
     (button) =>
       (button.onclick = () => {
@@ -211,19 +238,29 @@ export async function mountSharedFinancing(
     const button = el<HTMLButtonElement>("shared-verify"),
       result = el("shared-verification");
     button.disabled = true;
+    button.textContent = "Verifying…";
+    button.setAttribute("aria-busy", "true");
+    result.dataset.state = "loading";
     result.textContent =
       "Reading confirmed Preprod transactions… This may take a minute.";
     try {
       await requirePreprod();
       const { verifyPoolReplay } = await import("../src/pool-receipt.js");
       const checked = await verifyPoolReplay(provider, rows, "preprod");
+      result.dataset.state = "success";
       result.textContent = `Verified: ${checked.settlements.length} settlements · ${checked.redemptions} LP redemptions · race and independent invoices · zero open loans or financed invoices.`;
     } catch (error) {
+      result.dataset.state = "error";
       console.error("Shared receipt verification failed", error);
       result.textContent =
         "Live verification could not complete. Recorded values remain visible; check the explorer links or retry. A provider outage is not a verified result.";
     } finally {
       button.disabled = false;
+      button.setAttribute("aria-busy", "false");
+      button.textContent =
+        result.dataset.state === "error"
+          ? "Retry verification"
+          : "Verify on Preprod";
     }
   };
   render();

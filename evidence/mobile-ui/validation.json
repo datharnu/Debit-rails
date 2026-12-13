@@ -1,0 +1,36 @@
+{
+  "cause": "The global mobile .action-sheet grid-row:1 rule placed both shared-grid children in one row and created a narrow implicit column. Horizontal overflow checks alone did not detect it.",
+  "fix": "Scope shared-grid children to automatic grid placement and stack full-width panels on phones.",
+  "before_390px": {
+    "panels_shared_row": true,
+    "step_height_px": 5047,
+    "document_height_px": 6921
+  },
+  "after_390px": {
+    "step_width_px": 354,
+    "step_height_px": 490,
+    "document_height_px": 2471
+  },
+  "browser_checks": {
+    "widths": [
+      320,
+      390,
+      414,
+      1365
+    ],
+    "no_horizontal_overflow": true,
+    "mobile_panels_stack": true,
+    "visible_button_targets_at_least_44px": true,
+    "scenarios": [
+      "full",
+      "partial",
+      "default"
+    ],
+    "restart": true,
+    "keyboard_navigation_and_focus": true,
+    "escape_closes_wallet_dialog": true,
+    "reduced_motion": true,
+    "verification_loading_and_error_retry": true
+  },
+  "scope": "Frontend layout and interactions only; no protocol or transaction logic changed."
+}

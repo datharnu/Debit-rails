@@ -104,4 +104,102 @@ dialog select,dialog #extension-options{margin-bottom:.65rem}
 @media(max-width:500px){.evidence-ledger div{flex-direction:column;gap:.15rem}.evidence-ledger dd{text-align:left}}
 .progress li a{margin-left:auto;white-space:nowrap;font:.71rem var(--mono)}
 
-.shared-page {padding:3rem 0 5rem}.shared-page h1 {font-family:"Instrument Serif",serif;font-size:clamp(3rem,7vw,5.5rem);line-height:1;margin:1rem 0}.shared-grid {display:grid;grid-template-columns:1.2fr 1fr;gap:1.5rem;margin:1.5rem 0}.scenario-tabs {display:flex;gap:.6rem;flex-wrap:wrap;margin-top:2rem}.scenario-tabs button[aria-pressed="false"] {background:transparent;color:var(--ink,#26392e);border:1px solid #b7c1b7}.capacity-bar {height:12px;background:#dddccf;border-radius:8px;overflow:hidden;margin-top:2rem}.capacity-bar span {display:block;height:100%;background:#386544;transition:width .25s}.shared-page textarea,.shared-page input,.shared-page select {width:100%;max-width:100%;box-sizing:border-box}.shared-page details {border-top:1px solid #c9cebf;padding:1.5rem 0}.shared-page form {display:grid;gap:1rem;max-width:640px;margin:1rem 0}.shared-page .action-sheet {overflow-wrap:anywhere}.shared-page h2 {font-size:1.9rem}.shared-page [role="status"] {overflow-wrap:anywhere}.shared-page .actions {margin:1.5rem 0} @media(max-width:760px){.shared-grid {grid-template-columns:1fr}.shared-page {padding-top:2rem}.scenario-tabs button {flex:1;font-size:.85rem}}
+/* Shared-financing walkthrough: scoped product layout. */
+.shared-page{padding:2.5rem 0 4rem}
+.shared-back-link{display:inline-flex;align-items:center;min-height:44px;font-size:.9rem}
+.shared-eyebrow{margin-top:.7rem}
+.shared-page h1{font-size:clamp(2.7rem,6vw,5rem);line-height:1.02;margin:.65rem 0 1rem;max-width:none}
+.shared-recorded-note{display:flex;gap:.45rem;align-items:center;margin-top:.85rem;font-size:.82rem;color:var(--muted)}
+.scenario-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-width:600px;padding:4px;margin-top:1.75rem;background:var(--tint);border:1px solid var(--rule);border-radius:6px}
+.scenario-tabs button{min-height:46px;margin:0;padding:.55rem .5rem;border:1px solid transparent;border-radius:3px;box-shadow:none;gap:0;font-size:.92rem}
+.scenario-tabs button[aria-pressed=false]{background:transparent;color:var(--muted)}
+.scenario-tabs button[aria-pressed=true]{background:var(--accent);color:white}
+.shared-scenario-note{margin:.65rem 0 0;font-size:.85rem;max-width:64ch;min-height:1.5em}
+.shared-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:1.5rem;align-items:start;margin:1.25rem 0 2rem}
+.shared-grid>.action-sheet{grid-row:auto;min-width:0;padding:1.5rem;border-color:var(--rule);border-radius:6px;box-shadow:none;overflow-wrap:break-word}
+.shared-step{scroll-margin-top:16px}
+.shared-step-top{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.shared-unit{font: .67rem/1.5 var(--mono);color:var(--muted);white-space:nowrap}
+.shared-step-track{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:.75rem 0 1.5rem}
+.shared-step-track span{height:3px;background:var(--rule);border-radius:2px}
+.shared-step-track span[data-state=complete]{background:#88aea2}
+.shared-step-track span[data-state=current]{background:var(--accent)}
+.shared-page h2{font-size:2rem;line-height:1.12;letter-spacing:-.02em}
+#shared-step-detail{margin-top:.7rem;line-height:1.6}
+.shared-capacity-label{margin-top:1.35rem;font-size:.78rem;font-weight:600;color:var(--ink)}
+.capacity-bar{height:8px;background:var(--tint);border-radius:4px;overflow:hidden;margin:.55rem 0}
+.capacity-bar span{display:block;height:100%;background:var(--accent);transition:width .2s}
+#shared-capacity{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.2rem .7rem;font-size:.73rem}
+#shared-capacity strong{font-weight:600;color:var(--ink)}
+#shared-capacity span{color:var(--muted)}
+#shared-amounts{padding:0;margin-top:1.1rem}
+#shared-amounts div{align-items:baseline;gap:.7rem}
+#shared-amounts dt{font-size:.88rem;min-width:0}
+#shared-amounts dd{white-space:nowrap;font-size:.91rem;font-variant-numeric:tabular-nums;text-align:right;flex-shrink:0}
+.shared-step-actions{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin:1.3rem 0 .75rem}
+.shared-step-actions button{margin:0;min-height:46px;box-shadow:none}
+.shared-step-actions button:disabled{cursor:default;opacity:.4}
+#shared-tx{display:inline-flex;align-items:center;min-height:44px;font-size:.82rem}
+.shared-proof>h2{margin:.65rem 0}
+.shared-proof>p:not(.label){font-size:.9rem;line-height:1.6}
+.shared-proof-stats{display:grid;grid-template-columns:1fr 1fr;border-block:1px solid var(--rule);margin:1.1rem 0}
+.shared-proof-stats>div{display:flex;flex-direction:column;gap:.15rem;padding:.8rem 0}
+.shared-proof-stats strong{font:500 1.25rem/1.4 var(--mono);color:var(--ink)}
+.shared-proof-stats span{font-size:.78rem;color:var(--muted)}
+#shared-verify{width:100%;min-height:46px;margin:0 0 .8rem;box-shadow:none}
+#shared-verification{padding:.75rem;background:var(--tint);border-radius:3px;font-size:.82rem;overflow-wrap:anywhere}
+#shared-verification[data-state=success]{background:var(--soft);color:var(--accent)}
+#shared-verification[data-state=error]{background:#f6e8df;color:#8c3d26}
+.shared-page details{border:1px solid var(--rule);padding:1rem;border-radius:4px}
+.shared-page summary{min-height:26px;font-size:.9rem}
+.shared-page details p+p{margin-top:.75rem}
+.shared-explanation{margin-top:1.2rem;background:transparent}
+.shared-explanation p{font-size:.85rem;line-height:1.6}
+.shared-page .how>p{margin-top:.85rem;max-width:76ch}
+.shared-page .how>a{display:inline-block;margin-top:.75rem;font-size:.9rem}
+.shared-page .explain h3::before{content:none}
+.shared-page .explain article{border-top:1px solid var(--rule);padding-top:.8rem}
+.shared-page .how h2{font-size:2rem}
+.shared-page textarea,.shared-page input,.shared-page select{width:100%;max-width:100%;box-sizing:border-box;font-size:16px;min-height:44px}
+.shared-page textarea{font-family:var(--mono);font-size:.82rem}
+.shared-page form{display:grid;gap:.8rem;max-width:640px;margin:1rem 0}
+.shared-page [role=status]{overflow-wrap:anywhere}
+#shared-operator>p{font-size:.9rem;margin:.75rem 0}
+#shared-operator>button{margin:.5rem .5rem .5rem 0;box-shadow:none}
+@media(max-width:760px){
+  .shared-route .masthead-inner{min-height:68px;flex-wrap:nowrap;gap:.75rem}
+  .shared-route .masthead nav{display:none}
+  .shared-route .brand{font-size:1.7rem;gap:.4rem}
+  .shared-route #connect{font-size:.8rem;min-height:44px;padding:.5rem .7rem;box-shadow:none;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .shared-page{padding:1rem 0 2.5rem}
+  .shared-eyebrow{font-size:.62rem;letter-spacing:.03em;margin-top:.4rem}
+  .shared-page h1{font-size:2.65rem;margin:.5rem 0 .75rem}
+  .shared-page .lede{font-size:1rem;max-width:36ch;line-height:1.5}
+  .shared-recorded-note{font-size:.75rem;margin-top:.65rem}
+  .scenario-tabs{margin-top:1.25rem}
+  .scenario-tabs button{font-size:.9rem;text-transform:capitalize}
+  .scenario-long{display:none}
+  .shared-scenario-note{font-size:.78rem;min-height:2.8em;line-height:1.45}
+  .shared-grid{grid-template-columns:minmax(0,1fr);gap:1rem;margin:.9rem 0 1.75rem}
+  .shared-grid>.action-sheet{grid-row:auto;padding:1.15rem}
+  .shared-page h2{font-size:1.85rem}
+  .shared-step-track{margin-bottom:1.15rem}
+  #shared-step-detail{font-size:.93rem}
+  .shared-page textarea{font-size:16px}
+  .shared-page .how{padding:1.65rem 0}
+  .shared-page .how h2{font-size:1.8rem}
+  .shared-page .explain{grid-template-columns:1fr;gap:1.1rem}
+  .shared-page .explain p{font-size:.9rem;max-width:none}
+  .shared-page .how>p{font-size:.9rem}
+  #shared-operator>button{display:flex;width:100%;margin:.65rem 0;min-height:46px}
+}
+@media(max-width:359px){
+  .shared-route .brand{font-size:1.45rem}
+  .shared-route .brand-icon{width:26px;height:26px}
+  .shared-route #connect{font-size:.75rem;padding:.5rem}
+  .shared-page h1{font-size:2.35rem}
+  .shared-grid>.action-sheet{padding:1rem}
+  .shared-unit{font-size:.6rem}
+  #shared-amounts dt{font-size:.8rem}
+  #shared-amounts dd{font-size:.84rem}
+}

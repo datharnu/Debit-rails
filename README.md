@@ -144,9 +144,9 @@ just verify-settings-snapshot
 just settings-snapshot-costs
 ```
 
-The [CI workflow](.github/workflows/check.yml) runs the strict Yaci gate, 500-sample properties, mutation checks, chain-proxy route checks, web typechecking and production build. Public Preprod replay/verification and interactive browser checks run outside CI. [Previous release gate, before the snapshot extension](https://github.com/datharnu/Debit-rails/actions/runs/49117809842) · [Current local/public release checks](evidence/library-extension/validation.json) · [Judge evidence](JUDGES.md)
+The [CI workflow](.github/workflows/check.yml) runs the strict Yaci gate, 500-sample properties, mutation checks, chain-proxy route checks, web typechecking and production build. Public Preprod replay/verification and interactive browser checks run outside CI. [Settings extension release gate](https://github.com/datharnu/Debit-rails/actions/runs/49130428485) · [Current local/public release checks](evidence/library-extension/validation.json) · [Judge evidence](JUDGES.md)
 
-The hosted `/shared-financing` route is published and mobile-corrected. [Hosted verification record](evidence/judge-ready/hosted-release.json). For local reproduction, run `just frontend` and open that route on loopback. Connected-wallet controls retain pending hashes across reloads, but real extension signing through that new panel has not been rehearsed. The fresh extension-free guided homepage flow remains v1. [Hosting](HOSTING.md) · [Judge guide](JUDGE_WALKTHROUGH.md)
+The hosted `/shared-financing` route is published and mobile-corrected. [Current hosted verification](evidence/library-extension/hosted-release.json). For local reproduction, run `just frontend` and open that route on loopback. Connected-wallet controls retain pending hashes across reloads, but real extension signing through that new panel has not been rehearsed. The fresh extension-free guided homepage flow remains v1. [Hosting](HOSTING.md) · [Judge guide](JUDGE_WALKTHROUGH.md)
 
 ## Business and next milestones
 

@@ -61,3 +61,7 @@ The recovery validator's confirmed reserve-refund receipt is in [expiry evidence
 ERP imports, collection partners, insurance, queued redemptions, secondary participations, DAO dispute adjudication and vesting releases are not built or integrated. No partner, customer traction, production audit, mainnet readiness, legal assignment enforcement or maximum-size 32-claim transaction proof is claimed.
 
 The hosted `/shared-financing` route was verified after deployment, including all three scenarios and live verification of six settlements and 15 LP redemptions. The [measured-results table](README.md#measured-tests-and-model-coverage) separates v1, v2 and recovery tests; the [cost table](README.md#observed-v2-costs-on-preprod) uses confirmed signed sizes and ledger budgets.
+
+## Separate Settings snapshot proof
+
+On `/shared-financing`, scroll to **Settings snapshots, separately versioned**. The two explorer links show a draw before activation and a draw after the cap/fee change. This extension has its own SDK/CLI deployment; the seven-step walkthrough and connected-wallet controls above retain the original primary pool ABI. Run `just verify-settings-snapshot` for independent historical Settings, quote, collection and redemption checks, and `just settings-snapshot-costs` for signed ledger measurements. [Call-site map](RUBRIC_MAP.md#settings-snapshot-extension-call-site-map) · [Release checks](evidence/library-extension/validation.json). DAO is not built under the cut rule and vesting is skipped.

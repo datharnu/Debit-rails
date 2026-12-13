@@ -1,0 +1,20 @@
+{
+  "deployedCommit": "fe27565d1949ed1d967b60ca0de1642d81e2cbee",
+  "deploymentStatus": "success",
+  "deployment": "https://vercel.com/odunayo/invoice-flow/Bp1oizJkxhs22YxGAC6ns3gNpEos",
+  "url": "https://invoice-flow-odunayo.vercel.app/shared-financing",
+  "observedBrowserTitle": "Two pools, one invoice \u00b7 InvoiceFlow",
+  "newSettingsProofSection": true,
+  "beforeAndAfterDrawLinks": true,
+  "mobile": {
+    "viewport": 390,
+    "documentScrollWidth": 390,
+    "horizontalOverflow": false
+  },
+  "browserReadOnlyVerification": "Verified: 6 settlements \u00b7 15 LP redemptions \u00b7 race and independent invoices \u00b7 zero open loans or financed invoices.",
+  "postDeploymentSettingsVerifier": "passed; two redemptions, zero open loans, exact proposed/applied Settings reference lineage and validity metadata",
+  "limits": [
+    "No new browser wallet-extension signing rehearsal",
+    "Screenshot file was not saved because browser tool filesystem access denied the destination"
+  ]
+}

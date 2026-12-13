@@ -33,3 +33,7 @@ With the hosted faucet enabled and funded, set `JUDGE_FUNDED_E2E=1` to run the f
 ## Two-pool evidence and controls
 
 `/shared-financing` opens the recorded two-pool Preprod walkthrough, live receipt verification and separate connected-wallet controls. The Vercel rewrite serves the app on direct navigation. This view uses public deployment data; it never includes the replay wallet keys. The recorded pools are empty. Phases 3/4, DAO disputes and vesting remain roadmap. See [the judge guide](JUDGE_WALKTHROUGH.md) for the rehearsal, pending-attempt recovery and known limits.
+
+## Existing production Git deployment
+
+The existing `odunayo/invoice-flow` project is linked to `datharnu/Debit-rails`, production branch `main`, with root directory `.`. The Settings release confirmed that a push triggers Vercel deployment. Check the Vercel status on the exact commit, wait for Ready, then verify the public route; a push alone is not a completed deployment check. The published Settings proof section links to the separate before/after draw receipts, while the primary walkthrough keeps its original pool ABI.

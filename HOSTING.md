@@ -18,7 +18,7 @@ Vercel Marketplace Upstash Redis can supply `KV_REST_API_URL` and `KV_REST_API_T
 
 ## Judge flow
 
-Open the homepage and select **Try the live demo**. The progress panel offers one action at a time, beginning with creating a test wallet, requesting test ADA and preparing the three demo roles after funding confirms. The buyer wallet funds the session and creates a buyer-specific registry and pool. The supplier and lender keys live in the open tab. Follow the sequence shown after setup and wait for each Preprod confirmation.
+The homepage leads with **Explore two-pool financing**, the recorded v2 evidence walkthrough. To create a fresh original v1 session, select **Run the original v1 demo**. The progress panel offers one action at a time, beginning with creating a test wallet, requesting test ADA and preparing the three demo roles after funding confirms. The buyer wallet funds the session and creates a buyer-specific registry and pool. The supplier and lender keys live in the open tab. Follow the sequence shown after setup and wait for each Preprod confirmation.
 
 `/status` checks the network and lists the published policy IDs. `/verify-receipts` fetches the confirmed full-repayment history and recomputes the lender credit, supplier payout, protocol fee and remaining reserve. Its published evidence ends at settlement.
 

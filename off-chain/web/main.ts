@@ -531,10 +531,10 @@ if (page === "/status" || page === "/verify-receipts") {
   get("homepage").hidden = true;
   get("verification").hidden = false;
   const receiptPage = page === "/verify-receipts";
-  get("verification-title").textContent = receiptPage ? "Verify full-repayment settlement" : "Network and deployment status";
+  get("verification-title").textContent = receiptPage ? "Verify v1 full-repayment settlement" : "Network and v1 deployment status";
   get("verification-intro").textContent = receiptPage
-    ? "Read the original transaction outputs and recompute who received the buyer’s payment."
-    : "Check the connected Cardano network and the published invoice and pool policy IDs.";
+    ? "Original v1 deployment: read the transaction outputs and recompute who received the buyer’s payment."
+    : "Check the network and original v1 policy IDs. The Two-pool proof page shows the separate v2 deployment.";
   get("verify").textContent = receiptPage ? "Verify published scenario" : "Check Preprod";
   get("verify").addEventListener("click", async () => {
     const button = get<HTMLButtonElement>("verify");

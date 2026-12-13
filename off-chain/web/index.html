@@ -17,44 +17,44 @@
       <nav aria-label="Main navigation">
         <a href="/shared-financing">Two-pool proof</a><a href="/#how-it-works">How it works</a><a href="/verify-receipts">Verify receipts</a><a href="/status">Status</a>
       </nav>
-      <div class="header-actions"><button class="button secondary" id="connect" type="button">Connect wallet</button><a class="button launch" href="/#demo">Open live demo</a></div>
+      <div class="header-actions"><button class="button secondary" id="connect" type="button">Connect wallet</button><a class="button launch" href="/#demo">Run v1 demo</a></div>
     </div>
   </header>
   <main id="content" class="shell">
     <div id="homepage">
       <section class="hero" aria-labelledby="hero-title">
         <div>
-          <p class="label"><span class="signal"></span> CARDANO PREPROD · TESTNET DEMO</p>
+          <p class="label"><span class="signal"></span> CARDANO PREPROD · TWO-POOL FINANCING</p>
           <h1 id="hero-title">Turn approved invoices into working capital.</h1>
-          <p class="lede">Suppliers get an advance on a buyer-approved invoice. Lenders fund the pool, and Cardano records who gets paid when the invoice settles.</p>
-          <div class="actions"><a class="button" href="#demo">Try the live demo <span aria-hidden="true">↗</span></a><a class="button secondary" href="/verify-receipts">Verify a settlement</a></div>
-          <p class="note"><a href="/shared-financing">Explore the verified two-pool lifecycle →</a></p><p class="note">The live demo creates test wallets in your browser. No extension required.</p>
+          <p class="lede">Two pools can fund one buyer-approved invoice under a shared limit. Follow the advances, repayment and lender redemption on Cardano.</p>
+          <div class="actions"><a class="button" href="/shared-financing">Explore two-pool financing <span aria-hidden="true">↗</span></a><a class="button secondary" href="#demo">Run the original v1 demo</a></div>
+          <p class="note">The two-pool walkthrough uses recorded Preprod evidence. No wallet needed.</p>
         </div>
         <figure class="folio" aria-labelledby="receipt-title">
           <header class="folio-head">
-            <div><p class="label">PREPROD · FULL REPAYMENT</p><h2 id="receipt-title">Settlement record</h2></div>
+            <div><p class="label">V2 · PREPROD FULL REPAYMENT</p><h2 id="receipt-title">Two-pool settlement</h2></div>
             <span class="stamp">Settled</span>
           </header>
           <div class="folio-total"><span>Buyer repaid</span><strong>1,000,000</strong><span class="label">TEST_USD</span></div>
           <dl class="ledger">
-            <div><dt>Lender credited</dt><dd>800,140</dd></div>
-            <div><dt>Supplier at settlement</dt><dd>271,825</dd></div>
-            <div><dt>Protocol fee</dt><dd>8,035</dd></div>
-            <div><dt>Reserve remaining</dt><dd>20,000</dd></div>
+            <div><dt>Pools credited</dt><dd>800,091</dd></div>
+            <div><dt>Supplier at settlement</dt><dd>271,888</dd></div>
+            <div><dt>Protocol fee</dt><dd>8,021</dd></div>
+            <div><dt>Reserve returned to buyer</dt><dd>40,000</dd></div>
           </dl>
-          <footer class="folio-foot"><span>Raw test-token units</span><a href="https://preprod.cexplorer.io/tx/51850d03128ba062037df8536939e2aa010a0732d8e78f6d690edca655ec262e">View transaction ↗</a></footer>
+          <footer class="folio-foot"><span>Raw test-token units</span><a href="https://preprod.cardanoscan.io/transaction/09b079d7e888b9f102a8d0fa696b5ace0fefc05f1d729bbd1038ce1c0a3e649a">View transaction ↗</a></footer>
         </figure>
       </section>
       <section class="how" id="how-it-works" aria-labelledby="how-title">
         <h2 id="how-title">How it works</h2>
         <ol class="explain">
-          <li><h3>Buyer approves</h3><p>The buyer signs the payable terms. A unique invoice marker ties the approval to one advance.</p></li>
-          <li><h3>Lenders fund</h3><p>The pool quotes a rate based on available cash. The supplier receives the advance less a holdback.</p></li>
+          <li><h3>Buyer approves</h3><p>The buyer signs the payable terms. A unique invoice marker ties the approved terms to one shared financing limit.</p></li>
+          <li><h3>Lenders fund</h3><p>Each pool quotes a rate based on its available cash. The supplier receives advances less a holdback.</p></li>
           <li><h3>Payment settles</h3><p>Buyer repayments go into escrow. The contract pays lenders, fees and the supplier in order.</p></li>
         </ol>
       </section>
       <section id="demo" class="demo" aria-labelledby="demo-title">
-        <div class="section-heading"><div><p class="label">EXTENSION-FREE · PREPROD</p><h2 id="demo-title">Run an invoice</h2></div><p>Use one button at a time. Keep this tab open while Preprod confirms each step.</p></div>
+        <div class="section-heading"><div><p class="label">V1 · EXTENSION-FREE · PREPROD</p><h2 id="demo-title">Run the original v1 demo</h2></div><p>Use one button at a time. Keep this tab open while Preprod confirms each step.</p></div>
         <div class="demo-grid">
           <ol id="demo-steps" class="progress" aria-label="Demo progress"></ol>
           <article id="demo-card" class="action-sheet" aria-labelledby="next-title">

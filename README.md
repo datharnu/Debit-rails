@@ -16,6 +16,9 @@ Working capital against buyer-approved invoices, enforced on Cardano.
 <a href="PROVENANCE.md"><img src="https://img.shields.io/badge/ContractsLibrary-v0.2.0-285C4D" alt="ContractsLibrary v0.2.0" /></a>
 <a href="SECURITY.md"><img src="https://img.shields.io/badge/status-unaudited_testnet-orange" alt="Status: unaudited testnet prototype" /></a>
 
+> **Not built / not claimed**
+> The extension-free guided demo is **v1**. The primary **v2 market-pool walkthrough** presents recorded Preprod evidence; the separate **Settings snapshot proof is SDK/CLI evidence and is not part of that walkthrough**. DAO disputes and the funded auction are **not built** in this submission. Vesting is skipped. This is an unaudited testnet prototype.
+
 <a href="https://invoice-flow-odunayo.vercel.app/shared-financing">
   <img src="evidence/shared-financing-desktop.png" width="1200" alt="InvoiceFlow desktop homepage showing invoice financing and the recorded two-pool settlement" />
 </a>
@@ -26,9 +29,9 @@ Working capital against buyer-approved invoices, enforced on Cardano.
 
 A supplier draws working capital against a buyer-approved invoice. Two independent liquidity pools can finance that invoice while Cardano enforces one shared lifetime principal limit. Repayment follows a deterministic holdback, reserve and lender-loss waterfall.
 
-The primary v2 Preprod proof covers full, partial and default repayment, a same-invoice capacity race, independent invoice concurrency, pool collection and **15 distinct LP redemptions**. Live browser verification recomputes **six settlements** and checks for open loans. The recorded pools are empty; the walkthrough supplies evidence, not spending keys.
+The primary v2 Preprod proof covers full, partial and default repayment, a same-invoice capacity race, independent invoice concurrency, pool collection and **15 distinct LP redemptions**. Live browser verification recomputes **six market-pool settlements**: the three repayment scenarios below, one capacity-race invoice and two independent invoices. These all belong to the market-pool replay; direct-lender runs are separate supporting evidence. It also checks for open loans. The recorded pools are empty; the walkthrough supplies evidence, not spending keys.
 
-Built by **Emmanuel Olagbemisoye, solo builder**, for Build DeFi on Cardano. This is an **unaudited testnet prototype**, using synthetic invoices, controlled test wallets and valueless TEST_USD. Customer demand, legal assignment and collections require external validation. [Business hypothesis and discovery log](BUSINESS.md)
+Built by **Emmanuel Olagbemisoye, solo builder**, for Build DeFi on Cardano. This is an **unaudited testnet prototype**, using synthetic invoices, controlled test wallets and valueless TEST_USD. Customer demand, legal assignment and collections require external validation. [Business hypothesis log](BUSINESS.md)
 
 ## Submission scope and version map
 
@@ -114,7 +117,7 @@ Run `just pool-costs` to independently read and compare the recorded ledger valu
 
 ## Security evidence and limits
 
-Markers authenticate invoice and pool states. Partner Draw redeemers, supplier consent, cash debits, holdback backing, exact continuations and invoice-bound payout tags are independently checked on-chain. Settlement and collection cannot pay a pool claim twice. Six selected source mutations were tested in isolated copies, leaving deployable sources unchanged:
+Markers authenticate invoice and pool states. Partner Draw redeemers, supplier consent, cash debits, holdback backing, exact continuations and invoice-bound payout tags are independently checked on-chain. The validators check invoice-bound receipts, matching collection and cleared loan state to guard against duplicate claim payment. Tests exercise these checks: [`receipt_requires_matching_pool_collection`](on-chain/validators/receivable_pool.ak#L692), [`reject_collection_without_terminal_invoice`](on-chain/validators/receivable_pool.ak#L710) and [`reject_collection_after_loan_cleared`](on-chain/validators/receivable_pool.ak#L779). This is tested behavior, not an audited guarantee. Six selected source mutations were tested in isolated copies, leaving deployable sources unchanged:
 
 | Weakened rule | Test that caught it |
 | --- | --- |
@@ -145,7 +148,7 @@ ContractsLibrary is pinned to **v0.2.0**. [Exact module call sites, tests and re
 
 ### Confirmed Settings snapshot proof
 
-The original market pools already read authenticated current credit Settings. The separate `receivable_snapshot_pool` additionally records the full applied parameter record in each loan. A real library proposal changes the per-pool principal cap from 800,000 to 300,000 and origination from 100 to 200 basis points. Before activation, pool A draws 500,000 under the old record. After the 240,000 ms application delay (measured from the proposal validity upper bound), a 500,000-unit new draw is refused by the builder and pool B draws 300,000 under the new record. Pool A retains its original terms through collection. Both pools redeem to zero cash/shares and no open loans.
+The original market pools already read authenticated current credit Settings. The separate `receivable_snapshot_pool` additionally records the full applied parameter record in each loan. A real library proposal changes the per-pool principal cap from 800,000 to 300,000 and origination from 100 to 200 basis points. Before activation, pool A draws 500,000 under the old record. After the demo-scale 240,000 ms (four-minute) application delay (measured from the proposal validity upper bound; not a recommended production governance delay), a 500,000-unit new draw is refused by the builder and pool B draws 300,000 under the new record. Pool A retains its original terms through collection. Both pools redeem to zero cash/shares and no open loans.
 
 [Propose](https://preprod.cardanoscan.io/transaction/aae7ea795ed4fd1cca7010a42ae9fcf139f045944701e664108da20386b7067b) · [Old draw](https://preprod.cardanoscan.io/transaction/8238d96942f5427d3b76e90d5aef22c24044fb4f10716a24e680adfda675e095) · [Apply](https://preprod.cardanoscan.io/transaction/c33358e0d26baa1ba594cd23be36ea5f0b537abde34341492534146d6fa361f9) · [New draw](https://preprod.cardanoscan.io/transaction/08815fd4e43397a945204634a79094e4047697656c2593962466cf4899f8d8a8) · [Independent verification](evidence/library-extension/settings-preprod-verification.json) · [Four read-only tamper rejections](evidence/library-extension/settings-receipt-negative-checks.json)
 
@@ -179,7 +182,7 @@ just verify-settings-snapshot
 just settings-snapshot-costs
 ```
 
-The [CI workflow](.github/workflows/check.yml) runs the strict Yaci gate, 500-sample properties, mutation checks, chain-proxy route checks, web typechecking and production build. Public Preprod replay/verification and interactive browser checks run outside CI. [Passing release CI for `f1b9057`](https://github.com/datharnu/Debit-rails/actions/runs/49132315519) · [Current local/public release checks](evidence/library-extension/validation.json) · [Judge evidence](JUDGES.md)
+The [CI workflow](.github/workflows/check.yml) runs the strict Yaci gate, 500-sample properties, mutation checks, chain-proxy route checks, web typechecking and production build. Public Preprod replay/verification and interactive browser checks run outside CI. [CI for pushed commit `87b24bf` — in progress at the last check](https://github.com/datharnu/Debit-rails/actions/runs/49137694590). [Historical passing CI for `f1b9057`](https://github.com/datharnu/Debit-rails/actions/runs/49132315519) covers that commit only; these README edits are not yet committed, and their final submitted commit must pass its own CI · [Current local/public release checks](evidence/library-extension/validation.json) · [Judge evidence](JUDGES.md)
 
 The hosted `/shared-financing` route is published and mobile-corrected. [Current hosted verification](evidence/library-extension/hosted-release.json). For local reproduction, run `just frontend` and open that route on loopback. Connected-wallet controls retain pending hashes across reloads, but real extension signing through that new panel has not been rehearsed. The fresh extension-free guided homepage flow remains v1. [Hosting](HOSTING.md) · [Judge guide](JUDGE_WALKTHROUGH.md)
 

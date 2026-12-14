@@ -1,0 +1,19 @@
+{
+  "currency": "USD-equivalent illustration, not an FX quote",
+  "advance": 8000,
+  "term_days": 45,
+  "financing_interest": 240.0,
+  "origination_fee": 80.0,
+  "supplier_total_cost": 320.0,
+  "protocol_revenue": 104.0,
+  "lender_gross_income": 216.0,
+  "monthly_fixed_cost_assumption": 3000,
+  "variable_cost_per_invoice_assumption": 20,
+  "contribution_per_paid_invoice": 84.0,
+  "gross_revenue_invoice_threshold": 29,
+  "contribution_invoice_threshold": 36,
+  "fully_utilized_partner_capital": 432000.0,
+  "committed_capital_at_80pct_utilization": 540000.0,
+  "full_principal_loss_good_invoice_equivalent": 37.03703703703704,
+  "note": "Assumptions only. No customer quote, committed capital, actual revenue or measured operating costs. Fees earned only when repayment covers the lender-first waterfall. Loss sensitivity assumes no recovery."
+}
